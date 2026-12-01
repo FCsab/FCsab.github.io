@@ -3,77 +3,156 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Japanese Kana Learning Tool - N5/N4 Level</title>
+  <title>日本語 Practice — Kana &amp; JLPT Kanji</title>
+  <meta name="description" content="Practice hiragana, katakana and JLPT N5–N1 kanji by typing readings or meanings.">
+  <meta name="color-scheme" content="dark light">
   <link rel="stylesheet" href="japan/styles.css">
+  <script>
+    // apply saved theme before first paint
+    (function () {
+      try {
+        var s = JSON.parse(localStorage.getItem('jp-practice-v2') || '{}').settings;
+        if (s && s.theme) document.documentElement.dataset.theme = s.theme;
+      } catch (e) {}
+    })();
+  </script>
 </head>
 <body>
-  <h1>🇯🇵 Japanese Kana Practice</h1>
-  <p style="color: #9ca3af; margin-bottom: 2em;">Learn Hiragana & Katakana with N5/N4 Level Words</p>
-  
-  <div class="mode-selector">
-    <button onclick="setMode('hiragana')">ひらがな Hiragana</button>
-    <button onclick="setMode('katakana')">カタカナ Katakana</button>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">日</span>
+        <div>
+          <h1>日本語 Practice</h1>
+          <p class="subtitle">Kana &amp; JLPT kanji drills</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button class="icon-btn" id="browse-btn" type="button" title="Browse the current pool" aria-label="Browse the current pool">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg>
+        </button>
+        <button class="icon-btn" id="theme-btn" type="button" title="Toggle theme" aria-label="Toggle light or dark theme">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <nav class="modes" role="tablist" aria-label="Practice mode">
+      <button role="tab" data-mode="hiragana" type="button"><span class="jp" lang="ja">ひらがな</span><span class="mode-name">Hiragana</span></button>
+      <button role="tab" data-mode="katakana" type="button"><span class="jp" lang="ja">カタカナ</span><span class="mode-name">Katakana</span></button>
+      <button role="tab" data-mode="kanji" type="button"><span class="jp" lang="ja">漢字</span><span class="mode-name">Kanji</span></button>
+    </nav>
+
+    <section class="options" aria-label="Options">
+      <div class="option-group" id="level-group">
+        <span class="option-label">JLPT level</span>
+        <div class="chips" id="level-chips">
+          <button type="button" class="chip" data-level="5">N5</button>
+          <button type="button" class="chip" data-level="4">N4</button>
+          <button type="button" class="chip" data-level="3">N3</button>
+          <button type="button" class="chip" data-level="2">N2</button>
+          <button type="button" class="chip" data-level="1">N1</button>
+        </div>
+      </div>
+      <div class="option-group">
+        <span class="option-label">Answer with</span>
+        <div class="segmented" id="answer-mode">
+          <button type="button" data-answer="any">Either</button>
+          <button type="button" data-answer="reading">Reading</button>
+          <button type="button" data-answer="meaning">Meaning</button>
+        </div>
+      </div>
+      <div class="option-group">
+        <span class="option-label">Order</span>
+        <div class="segmented" id="order-mode">
+          <button type="button" data-order="smart" title="Missed items come back more often">Smart</button>
+          <button type="button" data-order="random">Random</button>
+        </div>
+      </div>
+      <p class="pool-info" id="pool-info"></p>
+    </section>
+
+    <main class="card" id="card">
+      <div class="card-meta">
+        <span class="badge" id="item-badge"></span>
+        <span class="mastery" id="item-mastery"></span>
+      </div>
+
+      <button type="button" class="glyph-wrap" id="glyph-wrap" aria-label="Peek at the answer">
+        <span class="glyph" id="glyph" lang="ja">…</span>
+        <span class="reveal" id="reveal"></span>
+      </button>
+      <p class="hint" id="hint">Hover or tap the card to peek — peeking counts as a miss</p>
+
+      <form class="answer-row" id="answer-form" autocomplete="off">
+        <input type="text" id="answer" placeholder="Type the reading or meaning" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Your answer">
+        <button type="submit" class="btn primary" id="check-btn">Check</button>
+      </form>
+
+      <div class="actions">
+        <button type="button" class="btn ghost" id="skip-btn">Skip <kbd>Esc</kbd></button>
+        <button type="button" class="btn ghost" id="next-btn">Next <kbd>Ctrl&nbsp;→</kbd></button>
+      </div>
+
+      <div class="feedback" id="feedback" aria-live="polite"></div>
+    </main>
+
+    <section class="last" id="last" hidden>
+      <span class="last-label">Last</span>
+      <div class="last-body" id="last-body"></div>
+    </section>
+
+    <section class="stats" aria-label="Session statistics">
+      <div class="stat"><span class="stat-num" id="st-correct">0</span><span class="stat-lbl">Correct</span></div>
+      <div class="stat"><span class="stat-num" id="st-wrong">0</span><span class="stat-lbl">Missed</span></div>
+      <div class="stat"><span class="stat-num" id="st-acc">–</span><span class="stat-lbl">Accuracy</span></div>
+      <div class="stat"><span class="stat-num" id="st-streak">0</span><span class="stat-lbl">Streak</span></div>
+      <div class="stat"><span class="stat-num" id="st-best">0</span><span class="stat-lbl">Best streak</span></div>
+      <div class="stat"><span class="stat-num" id="st-time">–</span><span class="stat-lbl">Avg time</span></div>
+    </section>
+
+    <section class="progress" aria-label="Mastery of the current pool">
+      <div class="progress-head">
+        <span>Pool mastery</span>
+        <span id="progress-text"></span>
+      </div>
+      <div class="progress-bar" id="progress-bar">
+        <span class="seg mastered"></span><span class="seg learning"></span><span class="seg weak"></span>
+      </div>
+      <div class="progress-legend">
+        <span><i class="dot mastered"></i>Mastered</span>
+        <span><i class="dot learning"></i>Learning</span>
+        <span><i class="dot weak"></i>Needs work</span>
+        <span><i class="dot unseen"></i>Unseen</span>
+        <button type="button" class="link-btn" id="reset-btn">Reset progress</button>
+      </div>
+    </section>
+
+    <details class="help">
+      <summary>How it works</summary>
+      <ul>
+        <li>Type the <b>romaji reading</b> or the <b>English meaning</b> — a correct answer is accepted as you type.</li>
+        <li>Kanji mode accepts any on'yomi or kun'yomi, in romaji or kana (<span lang="ja">日</span> → <i>nichi</i>, <i>hi</i>, <span lang="ja">にち</span> or <i>sun</i>).</li>
+        <li>Spelling variants are fine: <i>si/shi</i>, <i>tu/tsu</i>, <i>ō/ou/oo</i>, and a leading <i>to</i> on verbs is optional.</li>
+        <li><b>Smart</b> order brings back what you missed more often. Nothing you saw recently repeats.</li>
+        <li>Shortcuts: <kbd>Enter</kbd> check · <kbd>Esc</kbd> skip · <kbd>Ctrl&nbsp;→</kbd> next · <kbd>Ctrl&nbsp;↓</kbd> peek · <kbd>Alt&nbsp;1</kbd>–<kbd>3</kbd> switch mode.</li>
+        <li>Progress and settings are saved in this browser.</li>
+      </ul>
+      <p class="credit">Kanji data from <a href="https://github.com/davidluzgouveia/kanji-data" target="_blank" rel="noopener">kanji-data</a> (KANJIDIC, JLPT lists by Jonathan Waller).</p>
+    </details>
   </div>
 
-  <div id="quiz-section">
-    <div id="word">Loading...</div>
-    
-    <div class="input-section">
-      <input type="text" id="answer" placeholder="Type romaji reading or English meaning" autocomplete="off">
+  <dialog class="browser" id="browser">
+    <div class="browser-head">
+      <h2 id="browser-title">Pool</h2>
+      <input type="search" id="browser-search" placeholder="Filter…" aria-label="Filter">
+      <button type="button" class="icon-btn" id="browser-close" aria-label="Close">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
     </div>
-    
-    <div id="last-word-section" class="last-word-section">
-      <div class="last-word-label">Last Word:</div>
-      <div id="last-word-info"></div>
-    </div>
-    
-    <div class="action-buttons">
-      <button class="check-button" onclick="checkAnswer()">✓ Check Answer</button>
-      <button class="next-button" onclick="nextWord()">→ Next Word</button>
-      <button class="next-button" onclick="skipWord()">⏭ Skip</button>
-    </div>
-    
-    <div id="feedback"></div>
-    
-    <div class="stats">
-      <div class="stat-item">
-        <div class="stat-number" id="correct-count">0</div>
-        <div class="stat-label">Correct</div>
-      </div>
-      <div class="stat-item">
-        <div class="stat-number" id="incorrect-count">0</div>
-        <div class="stat-label">Incorrect</div>
-      </div>
-      <div class="stat-item">
-        <div class="stat-number" id="accuracy">0%</div>
-        <div class="stat-label">Accuracy</div>
-      </div>
-      <div class="stat-item">
-        <div class="stat-number" id="current-streak">0</div>
-        <div class="stat-label">Current Streak</div>
-      </div>
-      <div class="stat-item">
-        <div class="stat-number" id="best-streak">0</div>
-        <div class="stat-label">Best Streak</div>
-      </div>
-      <div class="stat-item">
-        <div class="stat-number" id="avg-time">0ms</div>
-        <div class="stat-label">Avg Time/Char</div>
-      </div>
-    </div>
-  </div>
-
-  <div style="margin-top: 3em; color: #6b7280; font-size: 0.9em;">
-    <p>💡 <strong>Tips:</strong></p>
-    <ul style="text-align: left; max-width: 500px; margin: 0 auto;">
-      <li>Type romaji reading or English meaning - answers are accepted automatically!</li>
-      <li>Hover over the Japanese word to see the answer (or tap on mobile)</li>
-      <li>Press Enter to check your answer manually</li>
-      <li>Use the Skip button if you're unsure</li>
-      <li>Words won't repeat for the next 100 words to ensure variety</li>
-      <li>Practice both hiragana and katakana modes regularly</li>
-    </ul>
-  </div>
+    <div class="browser-detail" id="browser-detail"><p class="muted">Select an item to see its details.</p></div>
+    <div class="browser-grid" id="browser-grid"></div>
+  </dialog>
 
   <script src="japan/script.js"></script>
 </body>

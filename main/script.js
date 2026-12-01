@@ -6,7 +6,7 @@ const apps = [
     { id: 'steam', name: 'steam', desc: 'csabidotzip', img: 'img/steam.png', url: 'https://steamcommunity.com/id/csabidotzip/' },
     { id: 'github', name: 'github', desc: 'FCsab', img: 'img/github.png', url: 'https://github.com/FCsab' },
     // internal pages open in an XP window instead of a new tab
-    { id: 'japanese', name: 'japanese', desc: 'Kana practice', img: 'img/japan.png', url: 'japan.html', internal: true, title: 'Japanese Kana Practice' }
+    { id: 'japanese', name: 'japanese', desc: 'Kana & kanji practice', img: 'img/japan.png', url: 'japan.html', internal: true, title: '日本語 Practice' }
 ];
 
 function openApp(app) {
