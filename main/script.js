@@ -1,15 +1,18 @@
 // ===== csabi.zip — Windows XP desktop =====
 
 const apps = [
+    ...[['My Computer','explorer','computer'],['My Documents','explorer','mydocs'],['Internet Explorer','ie','ie'],['Media Player','mediaplayer','mediaplayer']].map(([name,program,icon])=>({id:`builtin-${program}-${name.toLowerCase().replaceAll(' ','-')}`,name,program,args:program==='explorer'?[name]:[],img:XP.icons[icon],desc:'Windows XP program'})),
     { id: 'instagram', name: 'instagram', desc: '@csabi.zip', img: 'img/instagram.png', url: 'https://www.instagram.com/csabi.zip' },
     { id: 'spotify', name: 'spotify', desc: 'What I listen to', img: 'img/spotify.png', url: 'https://open.spotify.com/user/31khlgxohmflp7tkwtbr4shpaidm?si=7t5uLS6jTNGfVs3LbS8Qfg' },
     { id: 'steam', name: 'steam', desc: 'csabidotzip', img: 'img/steam.png', url: 'https://steamcommunity.com/id/csabidotzip/' },
     { id: 'github', name: 'github', desc: 'FCsab', img: 'img/github.png', url: 'https://github.com/FCsab' },
     // internal pages open in an XP window instead of a new tab
-    { id: 'japanese', name: 'japanese', desc: 'Kana & kanji practice', img: 'img/japan.png', url: 'japan.html', internal: true, title: '日本語 Practice' }
+    { id: 'japanese', name: 'japanese', desc: 'Kana & kanji practice', img: 'img/japan.png', url: 'japan.html', internal: true, title: '日本語 Practice' },
+    { id:'builtin-recycle-bin',name:'Recycle Bin',program:'explorer',args:['Recycle Bin'],img:XP.icons.recycle,desc:'Deleted files'}
 ];
 
 function openApp(app) {
+    if (app.program) { XP.launch(app.program, ...(app.args || [])); return; }
     if (app.internal) {
         openWindow({ id: app.id, title: app.title || app.name, icon: app.img, url: app.url });
     } else {
@@ -533,6 +536,12 @@ function openAbout() {
 
 function openProperties(app) {
     const id = `props-${app.id}`;
+    if (app.program) {
+        const id = `props-${app.id}`;
+        openWindow({ id, title: `${app.name} Properties`, icon: app.img || XP.icons[app.program], width: 340, height: 190, resizable: false,
+            content: dialog(`<h2>${app.name}</h2><p>Type: Application<br>Program: ${app.program}</p>`, [{ label: 'OK', action: () => closeWindow(id) }]) });
+        return;
+    }
     const host = (() => {
         try { return new URL(app.url, location.href).host; } catch { return app.url; }
     })();
@@ -590,14 +599,34 @@ function buildStartMenu() {
         return li;
     };
 
-    apps.forEach(app => left.appendChild(item(app.img, app.name, app.desc, () => openApp(app))));
+    const launchItems = [['Calculator','calculator'],['Character Map','charmap'],['Command Prompt','cmd'],['Notepad','notepad'],['Paint','paint'],['Minesweeper','minesweeper'],['Solitaire','solitaire'],['Windows Media Player','mediaplayer'],['Windows Messenger','messenger'],['Internet Explorer','ie'],['Japanese Practice','japanese'],['Task Manager','taskmgr'],['Display Properties','display'],['Date and Time','clock'],['Help and Support','help'],['Run…','run']];
+    const addFlyout=(parent,label,children)=>{const li=document.createElement('li');li.className='sm-item sm-flyout';li.tabIndex=0;li.textContent=label+'  ▶';const menu=document.createElement('ul');menu.className='sm-submenu';menu.hidden=true;children.forEach(child=>menu.appendChild(child));li.append(menu);const toggle=()=>{menu.hidden=!menu.hidden;li.classList.toggle('expanded',!menu.hidden)};li.addEventListener('mouseenter',()=>{[...parent.children].forEach(s=>{const m=s.querySelector(':scope > .sm-submenu');if(m&&m!==menu)m.hidden=true});menu.hidden=false});li.addEventListener('click',e=>{e.stopPropagation();toggle()});li.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();toggle()}});parent.append(li)};
+    const favoriteIds=['ie','notepad','mediaplayer','paint','minesweeper','solitaire','japanese'];favoriteIds.forEach(id=>{const a=apps.find(x=>x.id===id);if(a)left.appendChild(item(a.img,a.name,a.desc,()=>openApp(a)));else{const entry=launchItems.find(x=>x[1]===id);if(entry)left.appendChild(item(XP.icons[id]||XP.icons.exe,entry[0],null,()=>XP.launch(id)))}});
+    left.appendChild(sep());
+    const entryItem=([name,program])=>item(XP.icons[program]||XP.icons.exe,name,null,()=>XP.launch(program));
+    const all=document.createElement('li');all.className='sm-item sm-flyout sm-all-programs';all.tabIndex=0;all.textContent='All Programs  ▶';const root=document.createElement('ul');root.className='sm-submenu';root.hidden=true;all.append(root);left.append(all);
+    addFlyout(root,'Accessories',[['Calculator','calculator'],['Character Map','charmap'],['Command Prompt','cmd'],['Notepad','notepad'],['Paint','paint']].map(entryItem));
+    addFlyout(root,'Games',[['Minesweeper','minesweeper'],['Solitaire','solitaire']].map(entryItem));
+    [['Media Player','mediaplayer'],['Messenger','messenger'],['Internet Explorer','ie'],['Japanese Practice','japanese']].forEach(([name,id])=>root.appendChild(item(XP.icons[id]||XP.icons.exe,name,null,()=>id==='japanese'?openApp(apps.find(a=>a.id==='japanese')):XP.launch(id))));
+    addFlyout(root,'Socials',apps.filter(a=>['instagram','spotify','steam','github'].includes(a.id)).map(a=>item(a.img,a.name,a.desc,()=>openApp(a))));
+    all.addEventListener('mouseenter',()=>{document.querySelectorAll('.sm-submenu').forEach(m=>m.hidden=true);root.hidden=false});all.addEventListener('click',e=>{e.stopPropagation();root.hidden=!root.hidden});all.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();root.hidden=!root.hidden}});
 
+    right.appendChild(item(XP.icons.mydocs, 'My Documents', null, () => XP.launch('explorer','My Documents')));
+    right.appendChild(item(XP.icons.computer, 'My Computer', null, () => XP.launch('explorer','My Computer')));
+    right.appendChild(item(XP.icons.display, 'Control Panel', null, () => XP.launch('display')));
+    right.appendChild(item(XP.icons.help, 'Help and Support', null, () => XP.launch('help')));
+    right.appendChild(item(XP.icons.run, 'Run…', null, () => XP.launch('run')));
     right.appendChild(item('img/github.png', 'Source Code', null,
         () => window.open('https://github.com/FCsab/FCsab.github.io', '_blank', 'noopener')));
     right.appendChild(item('img/japan.png', 'Japanese Practice', null,
         () => openApp(apps.find(a => a.id === 'japanese'))));
     right.appendChild(sep());
     right.appendChild(item('img/windows-xp.jpg', 'System Properties', null, openAbout));
+
+    const recycle = apps.find(a => a.name === 'Recycle Bin');
+    const updateRecycle = () => { if (recycle?.el) recycle.el.querySelector('img').src = XP.docs.trash().length ? XP.icons.recycleFull : XP.icons.recycle; };
+    window.addEventListener('xp-docs-changed', updateRecycle);
+    updateRecycle();
 
     // header avatar: GitHub profile picture, falls back to the wallpaper
     const avatar = document.querySelector('.sm-avatar');
@@ -610,6 +639,11 @@ function buildStartMenu() {
         showShutdown();
     });
 }
+
+const savedWallpaper = localStorage.getItem('xp-wallpaper');
+if (savedWallpaper) document.getElementById('desktop').style.background = savedWallpaper === 'Bliss'
+    ? 'url(img/windows-xp.jpg) center/cover'
+    : savedWallpaper === 'Blue' ? 'linear-gradient(#147ad1,#8ed5ff)' : 'linear-gradient(#ef9e55,#482d73)';
 
 // ---------------------------------------------------------------
 // Turn Off Computer
@@ -655,6 +689,8 @@ function showShutdown() {
 createIcons();
 arrangeIcons();
 buildStartMenu();
+if (new Date().getMonth() === 7 && new Date().getDate() === 31) setTimeout(() => { XPEggs.summon('miku'); document.querySelector('.xp-dancer')?.append(' 🎈'); }, 1200);
+if (new Date().getMonth() === 3 && new Date().getDate() === 1) setTimeout(() => { XPEggs.summon('teto'); document.querySelector('.xp-dancer')?.append(' 🎈'); }, 1200);
 window.addEventListener('resize', fitIconsToScreen);
 
 setTimeout(() => {

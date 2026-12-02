@@ -8,6 +8,7 @@ const Chip = (() => {
     let analyser = null;
     let volume = 0.7;
     let muted = false;
+    const mediaSources = new WeakSet();
 
     function audio() {
         if (!ctx) {
@@ -266,10 +267,21 @@ const Chip = (() => {
         });
     }
 
+    function connectMedia(element) {
+        const c = audio();
+        if (!mediaSources.has(element)) {
+            const source = c.createMediaElementSource(element);
+            source.connect(master);
+            mediaSources.add(element);
+        }
+        return element;
+    }
+
     return {
         songs,
         song: (id) => songs.find(s => s.id === id),
         player,
+        connectMedia,
         beep,
         audio,
         get analyser() { audio(); return analyser; },

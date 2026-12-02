@@ -147,11 +147,11 @@ const XP = (() => {
             'This desktop is a little Windows XP tribute that runs in your browser.',
             '',
             'Things to try:',
-            '  - Notepad saves into My Documents (stored in this browser).',
-            '  - Windows Media Player plays audio or video files from your computer.',
-            '  - Paint, Minesweeper, Calculator and Command Prompt are in Start > All Programs.',
-            '  - Type "help" in Command Prompt.',
-            '  - There is also a secret. Old-school gamers might find it.',
+            '  - Open apps from Start > All Programs or type their names in Run.',
+            '  - Notepad and My Documents use browser storage; deleted files go to Recycle Bin.',
+            '  - Windows Media Player includes original chiptune songs and local media playback.',
+            '  - Paint exports PNG images; Minesweeper and Solitaire have playable games.',
+            '  - Type "help" in Command Prompt. Old-school gamers may find hidden secrets.',
             '',
             '- csabi'
         ].join('\r\n')

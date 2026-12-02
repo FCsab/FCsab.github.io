@@ -1,7 +1,7 @@
 # Windows XP desktop: apps & easter eggs plan
 
 Goal: grow the XP desktop on the main site (`index.html` + `main/`) from a few
-shortcuts into a desktop with **17 working classic apps** and a set of easter eggs.
+shortcuts into a desktop with **18 working classic apps** and a set of easter eggs.
 
 ## Status
 
@@ -9,7 +9,8 @@ shortcuts into a desktop with **17 working classic apps** and a set of easter eg
 |---|---|---|
 | ✅ | `main/apps/shared.js` | `XP` helpers: inline SVG icons, "My Documents" store (localStorage, with Recycle Bin), menu bar, message box, prompt, Open/Save dialog, `autoSize`, `download`, `pickFile`, program registry (`XP.register` / `XP.launch`) |
 | ✅ | `main/apps/chiptune.js` | `Chip` Web Audio engine: 4 **original** chiptune songs, master volume, analyser for visualizations, `Chip.beep()` for sound effects |
-| ⬜ | everything below | not started; nothing is loaded by `index.html` yet |
+| ✅ | `index.html`, `main/script.js`, `main/taskbar.js` | App styles and scripts load in dependency order; desktop shortcuts, program launch, Start menu flyouts, properties, and mute event are wired |
+| ✅ | `main/apps/*.js` | All 18 listed apps are implemented; Explorer shares its module across My Computer, My Documents, and Recycle Bin |
 
 ## Wiring (do first)
 
@@ -28,7 +29,7 @@ shortcuts into a desktop with **17 working classic apps** and a set of easter eg
      Right = My Documents, My Computer, Control Panel, Help and Support, Run..., Source Code, System Properties.
 4. `taskbar.js`: volume tray click dispatches `new CustomEvent('xp-mute', { detail: muted })` (Chip already listens).
 
-## The 17 apps (one file each in `main/apps/`)
+## The 18 apps (one file each in `main/apps/`)
 
 1. **Notepad** (`notepad.js`): File/Edit/Format/View menus, New/Open/Save/Save As into My Documents, Word Wrap, status bar (Ln/Col), Time/Date (F5), Find, Download as .txt.
 2. **Windows Media Player** (`mediaplayer.js`): playlist of the 4 Chip songs + "Open file…" for local audio/video; play/pause/stop/prev/next, seek, volume; visualizer canvas (bars / scope) from `Chip.analyser` (local files via `MediaElementSource` into `Chip.master`).
@@ -75,6 +76,6 @@ filter, so keep references short).
 
 ## Finish
 
-- Test in a browser: every app opens from desktop / Start / Run, windows focus/minimize properly, mobile (touch, small screen) still works.
-- Update the `readme.txt` seed in `shared.js` if the app list changes.
-- Commit and push to `main`.
+- ✅ Browser validation: all 16 registered app modules launch, Run opens Calculator by alias, minimize works, and app windows maximize at a 390px viewport. Start menu and app-specific interactions were also smoke-checked.
+- ✅ Updated the `readme.txt` seed in `shared.js` to describe the implemented apps.
+- ⏳ Commit and push to `main`.

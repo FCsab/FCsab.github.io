@@ -67,6 +67,7 @@ const Taskbar = (() => {
           click: (el) => {
               el.classList.toggle('muted');
               el.title = el.classList.contains('muted') ? 'Volume (muted)' : 'Volume';
+              window.dispatchEvent(new CustomEvent('xp-mute', { detail: el.classList.contains('muted') }));
           } }
     ];
 
