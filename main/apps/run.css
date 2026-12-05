@@ -1,0 +1,98 @@
+/* ===== Run ===== */
+
+.run-root {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 12px 14px;
+    background: #ece9d8;
+    font-size: 11px;
+    color: #000;
+}
+
+.run-top {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+}
+
+.run-icon {
+    flex: none;
+    width: 32px;
+    height: 32px;
+}
+
+.run-text {
+    margin: 0;
+    line-height: 1.5;
+}
+
+.run-combo {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+    display: flex;
+}
+
+.run-input {
+    flex: 1;
+    width: 100%;
+    padding-right: 21px;
+    user-select: text;
+    -webkit-user-select: text;
+}
+
+/* XP combobox arrow */
+.run-arrow {
+    position: absolute;
+    top: 1px;
+    right: 1px;
+    bottom: 1px;
+    width: 17px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: none;
+    border-left: 1px solid #7f9db9;
+    background: linear-gradient(to bottom, #f7f6ef 0%, #e6e3d5 60%, #d8d4c2 100%);
+    color: #333;
+    font-size: 8px;
+    line-height: 1;
+    cursor: default;
+}
+
+.run-arrow:hover { background: linear-gradient(to bottom, #fdfdf8 0%, #efece0 60%, #e0dccb 100%); }
+.run-arrow:active { background: #d8d4c2; }
+
+.run-list {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    z-index: 5;
+    margin: 0;
+    padding: 2px;
+    list-style: none;
+    max-height: 140px;
+    overflow: auto;
+    background: #fff;
+    border: 1px solid #7f9db9;
+    box-shadow: 2px 2px 4px rgba(0, 0, 0, 0.25);
+}
+
+.run-list[hidden] { display: none; }
+
+.run-list li {
+    padding: 3px 6px;
+    font-size: 11px;
+    color: #000;
+    cursor: default;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.run-list li:hover { background: #316ac5; color: #fff; }
+
+.run-buttons { margin-top: 0; }

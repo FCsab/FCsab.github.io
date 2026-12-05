@@ -1,0 +1,191 @@
+/* ===== Paint (mspaint) — XP-style chrome, pt- prefixed ===== */
+
+.pt-app {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    background: #ece9d8;
+    font-family: Tahoma, "Segoe UI", Verdana, sans-serif;
+    font-size: 11px;
+    color: #000;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+.pt-main {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+}
+
+/* ----- Left toolbox ----- */
+.pt-left {
+    flex: none;
+    width: 58px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 5px 4px;
+    background: #ece9d8;
+    border-right: 1px solid #aca899;
+    box-shadow: 1px 0 0 #fff;
+    overflow-y: auto;
+}
+
+.pt-tools {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2px;
+    justify-items: center;
+}
+
+.pt-tool {
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #ece9d8;
+    border: 1px solid;
+    border-color: #fff #808080 #808080 #fff;
+    cursor: pointer;
+}
+
+.pt-tool:hover { background: #f6f4ec; }
+
+.pt-tool.sel {
+    border-color: #808080 #fff #fff #808080;
+    background: #fff;
+}
+
+.pt-tool svg {
+    width: 16px;
+    height: 16px;
+    display: block;
+    pointer-events: none;
+}
+
+/* ----- Line width selector ----- */
+.pt-sizes {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 3px 2px;
+    border: 1px solid;
+    border-color: #808080 #fff #fff #808080;
+    background: #ece9d8;
+}
+
+.pt-size {
+    height: 14px;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: none;
+    border: 1px solid transparent;
+    cursor: pointer;
+}
+
+.pt-size span {
+    display: block;
+    width: 32px;
+    background: #000;
+    pointer-events: none;
+}
+
+.pt-size:hover { background: #f6f4ec; }
+
+.pt-size.sel {
+    border-color: #808080 #fff #fff #808080;
+    background: #fff;
+}
+
+/* ----- Workspace + canvas ----- */
+.pt-workspace {
+    flex: 1;
+    min-width: 0;
+    overflow: auto;
+    background: #808080;
+}
+
+.pt-canvas-wrap {
+    display: inline-block;
+    margin: 6px;
+    border: 1px solid #404040;
+    box-shadow: 1px 1px 0 rgba(255, 255, 255, 0.35);
+    line-height: 0;
+}
+
+.pt-canvas {
+    display: block;
+    background: #fff;
+    cursor: crosshair;
+    touch-action: none;
+}
+
+/* ----- Bottom: current colors + palette ----- */
+.pt-bottom {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 6px;
+    overflow-x: auto;
+    background: #ece9d8;
+    border-top: 1px solid #aca899;
+    box-shadow: 0 -1px 0 #fff inset;
+}
+
+.pt-current {
+    position: relative;
+    flex: none;
+    width: 32px;
+    height: 30px;
+}
+
+.pt-cur-fg,
+.pt-cur-bg {
+    position: absolute;
+    width: 18px;
+    height: 18px;
+    border: 1px solid;
+    border-color: #808080 #fff #fff #808080;
+    outline: 1px solid #aca899;
+}
+
+.pt-cur-bg { right: 0; bottom: 0; }
+.pt-cur-fg { left: 0; top: 0; }
+
+.pt-swap {
+    flex: none;
+    min-width: 0;
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    font-size: 13px;
+    line-height: 1;
+}
+
+.pt-palette {
+    display: grid;
+    grid-template-columns: repeat(14, 16px);
+    grid-auto-rows: 16px;
+    gap: 1px;
+}
+
+.pt-color {
+    width: 16px;
+    height: 16px;
+    padding: 0;
+    border: 1px solid;
+    border-color: #808080 #fff #fff #808080;
+    cursor: pointer;
+}
+
+.pt-color:active { border-color: #fff #808080 #808080 #fff; }
+
+/* ----- Status bar ----- */
+.pt-coords { min-width: 80px; }

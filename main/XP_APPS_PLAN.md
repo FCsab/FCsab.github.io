@@ -9,7 +9,17 @@ shortcuts into a desktop with **17 working classic apps** and a set of easter eg
 |---|---|---|
 | ✅ | `main/apps/shared.js` | `XP` helpers: inline SVG icons, "My Documents" store (localStorage, with Recycle Bin), menu bar, message box, prompt, Open/Save dialog, `autoSize`, `download`, `pickFile`, program registry (`XP.register` / `XP.launch`) |
 | ✅ | `main/apps/chiptune.js` | `Chip` Web Audio engine: 4 **original** chiptune songs, master volume, analyser for visualizations, `Chip.beep()` for sound effects |
-| ⬜ | everything below | not started; nothing is loaded by `index.html` yet |
+| ✅ | `main/apps/apps.css` + 16 per-app CSS | shared window/menu/dialog styles and each app's layout |
+| ✅ | `main/apps/eggs.js` | trio chibis (original SVG), BSOD, matrix, explorer restart; birthday + song triggers |
+| ✅ | 17 app files (`notepad` … `help`) | all 18 registered programs implemented and wired into `index.html` |
+| ✅ | `index.html`, `script.js`, `taskbar.js`, `snake.js` | script/CSS load order, Start menu + nested flyouts, desktop icons, tray mute/clock, `openSnake` export |
+
+**Verified in headless Chromium (1280×800 + 390×780 mobile):** 18/18 programs open
+with correct titles; 0 JS errors; all `cmd`/`run` aliases resolve; Start menu +
+nested flyouts open in-viewport; trio summons 3 original SVG chibis; every app root
+fits its window body (no overflow/offscreen); mobile auto-maximizes; Display
+wallpaper applies and persists across reload. Two cross-file bugs found and fixed:
+`cmd.js` alias targets and `clock.js` `autoSize` ordering.
 
 ## Wiring (do first)
 
@@ -75,6 +85,7 @@ filter, so keep references short).
 
 ## Finish
 
-- Test in a browser: every app opens from desktop / Start / Run, windows focus/minimize properly, mobile (touch, small screen) still works.
-- Update the `readme.txt` seed in `shared.js` if the app list changes.
-- Commit and push to `main`.
+- [x] Test in a browser: every app opens from desktop / Start / Run, windows focus/minimize properly, mobile (touch, small screen) still works.
+- [x] Update the `readme.txt` seed in `shared.js` (app list expanded).
+- [x] Commit.
+- [ ] Push to `main` (awaiting user confirmation).

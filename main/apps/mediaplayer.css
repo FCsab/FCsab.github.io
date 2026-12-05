@@ -1,0 +1,236 @@
+/* ===== Windows Media Player 9-ish: dark blue chrome, orange accents ===== */
+
+.wmp {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    background: linear-gradient(to bottom, #1c2a4a 0%, #0a0f1e 60%, #05070d 100%);
+    color: #dfe6f5;
+    font: 11px Tahoma, 'Segoe UI', sans-serif;
+    user-select: none;
+}
+
+/* ----- top bar ----- */
+.wmp-top {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 8px;
+    background: linear-gradient(to bottom, #2a3d66, #141d33);
+    border-bottom: 1px solid #0a1226;
+}
+
+.wmp-brand {
+    flex: 1;
+    font-weight: bold;
+    color: #ff9a1f;
+    text-shadow: 0 1px 2px #000;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.wmp-chipbtn {
+    flex: none;
+    padding: 3px 9px;
+    font-size: 11px;
+    font-family: inherit;
+    color: #cdd8ef;
+    background: linear-gradient(to bottom, #33456e, #1a2440);
+    border: 1px solid #3a4d78;
+    border-radius: 3px;
+    cursor: pointer;
+    touch-action: manipulation;
+}
+
+.wmp-chipbtn:hover { border-color: #ff9a1f; color: #ffb454; }
+.wmp-chipbtn:active { background: #141c30; }
+.wmp-chipbtn.on { border-color: #ff9a1f; color: #ffb454; }
+
+/* ----- visualization + playlist ----- */
+.wmp-main { flex: 1; min-height: 0; display: flex; }
+
+.wmp-viz {
+    flex: 1;
+    min-width: 0;
+    position: relative;
+    background: #000;
+}
+
+.wmp-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+
+.wmp-video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    background: #000;
+    display: none;
+}
+
+.wmp-playlist {
+    width: 200px;
+    flex: none;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    border-left: 1px solid #2c3c60;
+    background: linear-gradient(to bottom, #101830, #0a0f1e);
+}
+
+.wmp-playlist.hidden { display: none; }
+
+.wmp-pl-head {
+    flex: none;
+    padding: 5px 8px;
+    color: #8fa5cc;
+    border-bottom: 1px solid #22304f;
+}
+
+.wmp-pl-list { flex: 1; min-height: 0; overflow: auto; }
+
+.wmp-pl-item {
+    padding: 5px 8px;
+    cursor: pointer;
+    border-left: 3px solid transparent;
+    touch-action: manipulation;
+}
+
+.wmp-pl-item:hover { background: #1b2a4d; }
+
+.wmp-pl-item.current {
+    background: #20345e;
+    border-left-color: #ff9a1f;
+}
+
+.wmp-pl-item b {
+    display: block;
+    font-size: 11px;
+    color: #fff;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.wmp-pl-item small { color: #8fa5cc; }
+
+.wmp-pl-open {
+    flex: none;
+    margin: 6px 8px;
+    padding: 4px 8px;
+    font-size: 11px;
+    font-family: inherit;
+    color: #ffd9a0;
+    background: linear-gradient(to bottom, #3a3050, #241a30);
+    border: 1px solid #6a5a80;
+    border-radius: 3px;
+    cursor: pointer;
+    touch-action: manipulation;
+}
+
+.wmp-pl-open:hover { border-color: #ff9a1f; color: #ffb454; }
+
+/* ----- seek + transport ----- */
+.wmp-seekrow {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 10px 0;
+}
+
+.wmp-seek {
+    flex: 1;
+    min-width: 40px;
+    height: 14px;
+    accent-color: #ff9a1f;
+    cursor: pointer;
+}
+
+.wmp-time {
+    flex: none;
+    min-width: 78px;
+    text-align: right;
+    font-size: 10px;
+    color: #9fb2d8;
+    font-variant-numeric: tabular-nums;
+}
+
+.wmp-transport {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 6px 10px 8px;
+}
+
+.wmp-btn {
+    width: 30px;
+    height: 30px;
+    flex: none;
+    padding: 0;
+    border-radius: 50%;
+    border: 1px solid #3a4d78;
+    background: linear-gradient(to bottom, #33456e, #1a2440);
+    color: #e8eefc;
+    font-size: 12px;
+    line-height: 1;
+    cursor: pointer;
+    touch-action: manipulation;
+}
+
+.wmp-btn:hover { border-color: #ff9a1f; color: #ffb454; }
+.wmp-btn:active { background: #141c30; }
+
+.wmp-play {
+    width: 38px;
+    height: 38px;
+    font-size: 15px;
+    color: #fff;
+    border-color: #ffce8a;
+    background: radial-gradient(circle at 35% 30%, #ffc46b, #f59a1b 55%, #b34d00);
+    text-shadow: 0 1px 1px rgba(0, 0, 0, 0.5);
+}
+
+.wmp-play:hover { color: #fff; filter: brightness(1.12); }
+.wmp-play:active { filter: brightness(0.9); }
+
+.wmp-vol {
+    width: 80px;
+    flex: none;
+    height: 14px;
+    margin-left: 6px;
+    accent-color: #ff9a1f;
+    cursor: pointer;
+}
+
+.wmp-transport .wmp-chipbtn { margin-left: auto; }
+
+/* ----- status strip ----- */
+.wmp-status {
+    flex: none;
+    padding: 3px 10px;
+    border-top: 1px solid #22304f;
+    background: #0a1020;
+    color: #8fa5cc;
+    font-size: 10px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* ----- small screens ----- */
+@media (max-width: 600px) {
+    .wmp-playlist { width: 150px; }
+    .wmp-vol { width: 56px; }
+    .wmp-brand { font-size: 10px; }
+}

@@ -1,0 +1,290 @@
+/* ===== Shared styles for the built-in XP programs ===== */
+
+/* ----- Menu bar ----- */
+.xp-menubar {
+    display: flex;
+    flex: none;
+    background: #ece9d8;
+    border-bottom: 1px solid #aca899;
+    padding: 1px 2px;
+    user-select: none;
+}
+
+.xp-menubar-btn {
+    border: none;
+    background: none;
+    padding: 2px 7px;
+    font-size: 11px;
+    color: #000;
+    cursor: default;
+}
+
+.xp-menubar-btn:hover, .xp-menubar-btn.open { background: #316ac5; color: #fff; }
+
+.xp-dropdown { z-index: 100001; }
+
+.xp-dropdown .xp-menu-item {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 3px 12px 3px 22px;
+    position: relative;
+    white-space: nowrap;
+}
+
+.xp-dropdown .xp-menu-item.checked::before {
+    content: '\2713';
+    position: absolute;
+    left: 7px;
+}
+
+.xp-dropdown .xp-menu-item.disabled { color: #aca899; }
+.xp-dropdown .xp-menu-item.disabled:hover { background: none; color: #aca899; }
+
+.xp-menu-key { margin-left: auto; color: #6d6d6d; font-size: 10px; }
+.xp-menu-item:hover .xp-menu-key { color: #fff; }
+
+/* ----- Inputs & fields ----- */
+.xp-input {
+    border: 1px solid #7f9db9;
+    padding: 3px 4px;
+    font-size: 11px;
+    font-family: inherit;
+    background: #fff;
+    color: #000;
+}
+
+.xp-input:focus { outline: none; border-color: #316ac5; }
+
+.xp-field { display: flex; flex-direction: column; gap: 5px; font-size: 11px; color: #000; }
+.xp-field.inline { flex-direction: row; align-items: center; gap: 8px; }
+.xp-field.inline .xp-input { flex: 1; }
+
+/* ----- Message box ----- */
+.xp-msgbox { padding: 14px; font-size: 11px; color: #000; }
+
+.xp-msgbox-row { display: flex; gap: 14px; align-items: flex-start; }
+
+.xp-msgbox-row p { margin: 0; white-space: pre-wrap; line-height: 1.5; padding-top: 4px; }
+
+.xp-msgbox-icon {
+    flex: none;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 19px;
+    font-weight: bold;
+    font-family: Georgia, serif;
+    color: #fff;
+}
+
+.xp-msgbox-icon.info { background: radial-gradient(circle at 35% 30%, #7fb2f0, #1c56c4); }
+.xp-msgbox-icon.question { background: radial-gradient(circle at 35% 30%, #7fb2f0, #1c56c4); }
+.xp-msgbox-icon.warn { background: radial-gradient(circle at 35% 30%, #ffe9a0, #e0a800); color: #000; }
+.xp-msgbox-icon.error { background: radial-gradient(circle at 35% 30%, #f08a7f, #c41c1c); }
+
+/* ----- Open / Save dialog ----- */
+.xp-filedlg { display: flex; flex-direction: column; gap: 8px; }
+
+.xp-filedlg-look { display: flex; align-items: center; gap: 6px; font-size: 11px; }
+
+.xp-filedlg-loc {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex: 1;
+    border: 1px solid #7f9db9;
+    background: #fff;
+    padding: 2px 4px;
+}
+
+.xp-filedlg-loc img { width: 16px; height: 16px; }
+
+.xp-filedlg-list {
+    list-style: none;
+    margin: 0;
+    padding: 2px;
+    height: 150px;
+    overflow: auto;
+    background: #fff;
+    border: 1px solid #7f9db9;
+}
+
+.xp-filedlg-list li {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 2px 4px;
+    font-size: 11px;
+    cursor: default;
+}
+
+.xp-filedlg-list li img { width: 16px; height: 16px; }
+.xp-filedlg-list li.sel { background: #316ac5; color: #fff; }
+.xp-filedlg-list li.empty { color: #8a8a8a; font-style: italic; }
+
+/* ----- Status bar ----- */
+.xp-statusbar {
+    flex: none;
+    display: flex;
+    background: #ece9d8;
+    border-top: 1px solid #fff;
+    box-shadow: 0 -1px 0 #aca899;
+    font-size: 11px;
+    color: #000;
+}
+
+.xp-statusbar > span {
+    padding: 2px 8px;
+    border-right: 1px solid #aca899;
+    box-shadow: 1px 0 0 #fff;
+    white-space: nowrap;
+}
+
+.xp-statusbar > span.grow { flex: 1; }
+
+/* ----- Start menu flyouts ----- */
+.sm-item.has-flyout { position: relative; }
+
+.sm-item.has-flyout > .sm-arrow {
+    margin-left: auto;
+    font-size: 9px;
+    color: #000;
+    padding-right: 4px;
+}
+
+.sm-flyout {
+    position: fixed;
+    z-index: 10001;
+    min-width: 180px;
+    padding: 2px;
+    background: #fff;
+    border: 1px solid #aca899;
+    box-shadow: 2px 2px 4px rgba(0, 0, 0, 0.35);
+    list-style: none;
+    margin: 0;
+}
+
+.sm-flyout li {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 4px 10px 4px 6px;
+    font-size: 11px;
+    color: #000;
+    cursor: default;
+    white-space: nowrap;
+}
+
+.sm-flyout li img { width: 16px; height: 16px; }
+.sm-flyout li:hover { background: #316ac5; color: #fff; }
+.sm-flyout li.sm-flyout-sep { padding: 0; height: 1px; margin: 3px 2px; background: #aca899; }
+.sm-flyout li.sm-flyout-sep:hover { background: #aca899; }
+.sm-flyout li .sm-arrow { margin-left: auto; font-size: 9px; }
+.sm-flyout li:hover .sm-arrow { color: #fff; }
+
+/* ===== Easter eggs ===== */
+
+.egg-stage {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 30px;
+    height: 0;
+    z-index: 9999;
+    pointer-events: none;
+    overflow: visible;
+}
+
+.egg-char {
+    position: absolute;
+    bottom: 0;
+    width: 44px;
+    height: 62px;
+    pointer-events: auto;
+    cursor: pointer;
+    transform-origin: bottom center;
+}
+
+.egg-char svg { width: 100%; height: 100%; display: block; overflow: visible; }
+
+.egg-char .egg-body { animation: egg-bob 0.5s ease-in-out infinite alternate; transform-origin: bottom center; }
+.egg-char.dance .egg-body { animation: egg-dance 0.28s ease-in-out infinite alternate; }
+.egg-char.flip svg { transform: scaleX(-1); }
+
+@keyframes egg-bob {
+    from { transform: translateY(0) rotate(-2deg); }
+    to { transform: translateY(-3px) rotate(2deg); }
+}
+
+@keyframes egg-dance {
+    from { transform: translateY(0) rotate(-7deg); }
+    to { transform: translateY(-9px) rotate(7deg); }
+}
+
+.egg-char .leek-spin { animation: egg-leek 1.1s linear infinite; transform-origin: 33px 30px; }
+@keyframes egg-leek { to { transform: rotate(360deg); } }
+
+.egg-bubble {
+    position: absolute;
+    bottom: 66px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #ffffe1;
+    border: 1px solid #000;
+    border-radius: 6px;
+    padding: 4px 8px;
+    font-size: 11px;
+    color: #000;
+    white-space: nowrap;
+    box-shadow: 1px 1px 2px rgba(0, 0, 0, 0.3);
+}
+
+.egg-bubble::after {
+    content: '';
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    margin-left: -4px;
+    border: 4px solid transparent;
+    border-top-color: #000;
+}
+
+/* ----- BSOD ----- */
+.bsod {
+    position: fixed;
+    inset: 0;
+    z-index: 1000000;
+    background: #000082;
+    color: #fff;
+    font-family: 'Lucida Console', 'Courier New', monospace;
+    font-size: 14px;
+    line-height: 1.5;
+    padding: 8vh 10vw;
+    cursor: default;
+    user-select: none;
+    overflow: auto;
+}
+
+.bsod .bsod-title {
+    background: #a8a8a8;
+    color: #000082;
+    padding: 0 8px;
+    display: inline-block;
+    margin-bottom: 1.5em;
+    font-weight: bold;
+}
+
+.bsod p { margin: 0 0 1.2em; white-space: pre-wrap; }
+
+/* ----- Matrix rain ----- */
+.matrix-canvas {
+    position: fixed;
+    inset: 0;
+    z-index: 999999;
+    background: #000;
+    cursor: pointer;
+}

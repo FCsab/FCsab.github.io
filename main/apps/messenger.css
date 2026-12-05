@@ -1,0 +1,192 @@
+/* ===== Windows Messenger 4.x (tribute) ===== */
+
+.msg-app {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    font-family: Tahoma, "Segoe UI", Verdana, sans-serif;
+    font-size: 11px;
+    color: #000;
+    background: #fff;
+}
+
+/* ----- Header: me + status ----- */
+
+.msg-header {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px;
+    background: linear-gradient(160deg, #2f7de1 0%, #3f9e5f 55%, #57b857 100%);
+    color: #fff;
+    user-select: none;
+}
+
+.msg-header img { width: 32px; height: 32px; flex: none; }
+
+.msg-me { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+
+.msg-me b {
+    font-size: 13px;
+    text-shadow: 1px 1px 1px rgba(0, 0, 0, 0.4);
+}
+
+.msg-status-row { display: flex; align-items: center; gap: 5px; }
+
+.msg-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    border: 1px solid rgba(0, 0, 0, 0.45);
+    flex: none;
+}
+
+.msg-dot.online { background: #4caf50; }
+.msg-dot.away { background: #f2c80f; }
+.msg-dot.busy { background: #e53935; }
+
+.msg-status {
+    font-family: inherit;
+    font-size: 11px;
+    color: #000;
+    background: #fff;
+    border: 1px solid #7f9db9;
+    padding: 1px 2px;
+    max-width: 110px;
+}
+
+/* ----- Contact list ----- */
+
+.msg-list {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+    background: #fff;
+    padding-bottom: 4px;
+}
+
+.msg-list-head {
+    padding: 3px 10px;
+    font-weight: bold;
+    color: #1c56c4;
+    background: linear-gradient(to bottom, #f4f8fd, #dde8f6);
+    border-bottom: 1px solid #c6d6ea;
+    user-select: none;
+}
+
+.msg-contact {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    min-height: 30px;
+    padding: 5px 10px;
+    cursor: pointer;
+}
+
+.msg-contact:hover { background: #e8f0fb; }
+.msg-contact svg { width: 24px; height: 24px; flex: none; }
+.msg-ctext { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.msg-cname { color: #000; }
+.msg-cstatus { color: #808080; }
+
+.msg-bottom {
+    flex: none;
+    display: flex;
+    padding: 6px 8px;
+    background: #ece9d8;
+    border-top: 1px solid #aca899;
+}
+
+.msg-add { margin: 0 auto; min-height: 26px; }
+
+/* ----- Conversation windows ----- */
+
+.msg-chat {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    font-family: Tahoma, "Segoe UI", Verdana, sans-serif;
+    font-size: 11px;
+    color: #000;
+    background: #ece9d8;
+}
+
+.msg-to {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 8px;
+    background: linear-gradient(to bottom, #f6f5ec, #e4e0cf);
+    border-bottom: 1px solid #aca899;
+    user-select: none;
+}
+
+.msg-to svg { width: 20px; height: 20px; flex: none; }
+
+.msg-log {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+    margin: 6px 6px 0;
+    padding: 6px 8px;
+    background: #fff;
+    border: 1px solid #7f9db9;
+    line-height: 1.5;
+    user-select: text;
+    -webkit-user-select: text;
+}
+
+.msg-line { margin-bottom: 4px; overflow-wrap: break-word; }
+.msg-sys { color: #808080; font-style: italic; }
+
+.msg-typing {
+    flex: none;
+    height: 16px;
+    padding: 2px 8px 0;
+    color: #808080;
+    font-style: italic;
+    white-space: nowrap;
+    overflow: hidden;
+}
+
+.msg-input-row {
+    flex: none;
+    display: flex;
+    gap: 5px;
+    padding: 4px 6px 6px;
+}
+
+.msg-input {
+    flex: 1;
+    min-width: 40px;
+    border: 1px solid #7f9db9;
+    padding: 4px 5px;
+    font-family: inherit;
+    font-size: 11px;
+    background: #fff;
+    color: #000;
+    user-select: text;
+    -webkit-user-select: text;
+}
+
+.msg-input:focus { outline: none; border-color: #316ac5; }
+.msg-input-row .xp-btn { min-width: 52px; min-height: 26px; }
+
+/* ----- Nudge: shake the whole window ----- */
+
+.msg-nudge { animation: msg-shake 0.6s linear; }
+
+@keyframes msg-shake {
+    0%, 100% { transform: translate(0, 0); }
+    12% { transform: translate(-7px, 2px); }
+    25% { transform: translate(6px, -3px); }
+    38% { transform: translate(-6px, 2px); }
+    52% { transform: translate(5px, -2px); }
+    66% { transform: translate(-4px, 1px); }
+    80% { transform: translate(3px, -1px); }
+    92% { transform: translate(-1px, 0); }
+}

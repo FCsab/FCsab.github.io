@@ -1,0 +1,296 @@
+/* ===== Windows Explorer (My Computer / My Documents / Recycle Bin) ===== */
+
+.ex-root {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    font-family: Tahoma, 'Segoe UI', sans-serif;
+    font-size: 11px;
+    color: #000;
+    background: #ece9d8;
+}
+
+/* ----- Toolbar ----- */
+.ex-toolbar {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    padding: 2px 4px;
+    background: linear-gradient(to bottom, #fbfaf6 0%, #ece9d8 55%, #e0ddcd 100%);
+    border-bottom: 1px solid #aca899;
+    user-select: none;
+}
+
+.ex-navbtn {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 6px;
+    border: 1px solid transparent;
+    border-radius: 3px;
+    background: none;
+    font: inherit;
+    font-size: 11px;
+    color: #000;
+    cursor: default;
+}
+
+.ex-navbtn svg { width: 20px; height: 20px; flex: none; }
+.ex-navbtn:hover:not(:disabled) { border-color: #b8d6fb; background: linear-gradient(#fdfeff, #dfeffc); }
+.ex-navbtn:active:not(:disabled) { background: #cde4f7; }
+.ex-navbtn:disabled { opacity: 0.45; }
+
+.ex-sep {
+    width: 1px;
+    align-self: stretch;
+    margin: 3px 4px;
+    background: #aca899;
+    box-shadow: 1px 0 0 #fff;
+}
+
+/* ----- Address bar ----- */
+.ex-addrrow {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 2px 5px 3px;
+    background: #ece9d8;
+    border-bottom: 1px solid #aca899;
+    box-shadow: inset 0 1px 0 #fff;
+}
+
+.ex-addrlabel { color: #6d6d6d; flex: none; }
+
+.ex-addrwrap {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    padding: 1px 3px;
+    border: 1px solid #7f9db9;
+    background: #fff;
+}
+
+.ex-addricon { width: 16px; height: 16px; flex: none; }
+
+.ex-addr {
+    flex: 1;
+    min-width: 0;
+    border: none;
+    outline: none;
+    background: transparent;
+    font: inherit;
+    font-size: 11px;
+    padding: 2px 0;
+    color: #000;
+}
+
+.ex-go {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    padding: 2px 5px;
+    border: 1px solid transparent;
+    border-radius: 3px;
+    background: none;
+    font: inherit;
+    font-size: 11px;
+    color: #000;
+    cursor: default;
+    flex: none;
+}
+
+.ex-go svg { width: 16px; height: 16px; }
+.ex-go:hover { border-color: #b8d6fb; background: #e7f2fd; }
+.ex-go:active { background: #cde4f7; }
+
+/* ----- Main split: blue task pane + white icon view ----- */
+.ex-main { flex: 1; min-height: 0; display: flex; }
+
+.ex-pane {
+    width: 180px;
+    flex: none;
+    overflow-y: auto;
+    padding: 10px 8px;
+    background: linear-gradient(to bottom, #7ba2e7, #6375d6);
+}
+
+.ex-pane.ex-hidden { display: none; }
+
+.ex-view {
+    flex: 1;
+    min-width: 0;
+    overflow: auto;
+    background: #fff;
+    padding: 8px;
+    display: flex;
+    flex-wrap: wrap;
+    align-content: flex-start;
+    gap: 2px;
+    outline: none;
+}
+
+/* ----- Task pane panels ----- */
+.ex-panel {
+    margin-bottom: 10px;
+    border: 1px solid #fff;
+    border-radius: 6px 6px 4px 4px;
+    overflow: hidden;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+}
+
+.ex-panel-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 5px 8px;
+    background: linear-gradient(to right, #ffffff, #c7d9f1);
+    color: #215dc6;
+    font-weight: bold;
+    cursor: pointer;
+    user-select: none;
+}
+
+.ex-panel-body {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    padding: 6px 8px 8px;
+    background: linear-gradient(to bottom, #d8e6f7, #c5d9f1);
+}
+
+.ex-panel.collapsed .ex-panel-body { display: none; }
+
+.ex-chev {
+    position: relative;
+    width: 16px;
+    height: 16px;
+    flex: none;
+    border: 1px solid #9db1cc;
+    border-radius: 50%;
+    background: #fff;
+}
+
+.ex-chev::before,
+.ex-chev::after {
+    content: '';
+    position: absolute;
+    left: 4px;
+    width: 5px;
+    height: 5px;
+    border-left: 2px solid #4a6ea9;
+    border-top: 2px solid #4a6ea9;
+    transform: rotate(45deg);
+}
+
+.ex-chev::before { top: 6px; }
+.ex-chev::after { top: 3px; }
+.ex-panel.collapsed .ex-chev { transform: rotate(180deg); }
+
+.ex-task {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0;
+    border: none;
+    background: none;
+    font: inherit;
+    font-size: 11px;
+    color: #215dc6;
+    text-align: left;
+    cursor: pointer;
+}
+
+.ex-task:hover { color: #4a86e8; text-decoration: underline; }
+.ex-task img { width: 16px; height: 16px; flex: none; }
+
+.ex-detail { color: #24477f; line-height: 1.5; overflow-wrap: break-word; }
+.ex-detail b { color: #0a246a; }
+
+/* ----- Icon view ----- */
+.ex-section {
+    flex-basis: 100%;
+    width: 100%;
+    padding: 6px 2px 3px;
+    margin-bottom: 4px;
+    border-bottom: 1px solid #c8d8f0;
+    color: #215dc6;
+    font-weight: bold;
+    user-select: none;
+}
+
+.ex-empty {
+    flex-basis: 100%;
+    padding: 14px 6px;
+    color: #8a8a8a;
+    font-style: italic;
+}
+
+.ex-item {
+    width: 88px;
+    padding: 6px 3px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    border-radius: 3px;
+    outline: none;
+    cursor: default;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: manipulation;
+}
+
+.ex-imgwrap { position: relative; width: 32px; height: 32px; flex: none; }
+.ex-imgwrap img { width: 32px; height: 32px; display: block; }
+
+.ex-tint {
+    position: absolute;
+    inset: 0;
+    background: #316ac5;
+    opacity: 0;
+    pointer-events: none;
+    -webkit-mask-size: 100% 100%;
+    mask-size: 100% 100%;
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+}
+
+.ex-item.sel .ex-tint { opacity: 0.45; }
+
+.ex-label {
+    max-width: 100%;
+    padding: 1px 3px;
+    border-radius: 2px;
+    font-size: 11px;
+    line-height: 1.25;
+    text-align: center;
+    overflow-wrap: break-word;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.ex-item.sel .ex-label { background: #316ac5; color: #fff; }
+.ex-item:focus-visible .ex-label { outline: 1px dotted #000; }
+
+/* ----- Context menu & status bar ----- */
+.ex-context { z-index: 100002; }
+.ex-context[hidden] { display: none; }
+
+.ex-status > span { overflow: hidden; text-overflow: ellipsis; }
+.ex-status > span:nth-child(2) { max-width: 40%; }
+
+/* ----- Small screens ----- */
+@media (max-width: 620px) {
+    .ex-pane { width: 150px; padding: 8px 6px; }
+    .ex-item { width: 76px; }
+    .ex-navbtn span { display: none; }
+    .ex-navbtn { padding: 3px 5px; }
+}

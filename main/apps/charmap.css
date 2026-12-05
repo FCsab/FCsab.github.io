@@ -1,0 +1,117 @@
+/* ===== Character Map ===== */
+
+.cm-root {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 10px;
+    background: #ece9d8;
+    font-size: 11px;
+    color: #000;
+}
+
+.cm-select { flex: 1; }
+
+.cm-grid {
+    height: 200px;
+    overflow: auto;
+    display: grid;
+    grid-template-columns: repeat(16, 1fr);
+    align-content: start;
+    gap: 1px;
+    padding: 2px;
+    background: #fff;
+    border: 1px solid #7f9db9;
+}
+
+.xp-window.maximized .cm-grid {
+    flex: 1;
+    height: auto;
+    min-height: 120px;
+}
+
+.cm-cell {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 24px;
+    padding: 0;
+    border: 1px solid transparent;
+    background: none;
+    color: #000;
+    font-family: 'Lucida Sans Unicode', 'Segoe UI Symbol', Tahoma, sans-serif;
+    font-size: 15px;
+    line-height: 1;
+    cursor: default;
+}
+
+.cm-cell:hover { border-color: #7f9db9; }
+.cm-cell.sel { background: #316ac5; color: #fff; border-color: #316ac5; }
+
+.cm-mid {
+    flex: none;
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+}
+
+.cm-preview-box {
+    flex: none;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+}
+
+.cm-preview {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 64px;
+    height: 56px;
+    background: #fff;
+    border: 1px solid #7f9db9;
+    font-family: 'Lucida Sans Unicode', 'Segoe UI Symbol', Tahoma, sans-serif;
+    font-size: 38px;
+    line-height: 1;
+}
+
+.cm-code { font-size: 10px; color: #555; }
+
+.cm-copycol {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.cm-copyrow { display: flex; gap: 6px; }
+
+.cm-copy {
+    flex: 1;
+    min-width: 0;
+    user-select: text;
+    -webkit-user-select: text;
+}
+
+.cm-selectbtn { min-width: 60px; }
+
+.cm-buttons {
+    flex: none;
+    display: flex;
+    justify-content: flex-end;
+    gap: 6px;
+}
+
+/* greyed-out XP buttons (desktop.css has no :disabled look) */
+.cm-root .xp-btn:disabled,
+.cm-root .xp-btn:disabled:hover {
+    background: #ece9d8;
+    border-color: #aca899;
+    color: #aca899;
+    box-shadow: none;
+    cursor: default;
+}

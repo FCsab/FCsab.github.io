@@ -1,0 +1,152 @@
+/* ===== Minesweeper (winmine) — classic beveled gray look ===== */
+
+.ms-root {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    background: #c0c0c0;
+    font-family: Tahoma, 'Segoe UI', Verdana, sans-serif;
+    font-size: 11px;
+    color: #000;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+.ms-root .xp-menubar {
+    background: #c0c0c0;
+    border-bottom: 1px solid #808080;
+    box-shadow: 0 1px 0 #fff;
+}
+
+/* the xyzzy cheat pixel: 1x1, very top-left of the window content */
+.ms-pixel {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 1px;
+    height: 1px;
+    background: #000;
+    display: none;
+    z-index: 10;
+    pointer-events: none;
+}
+
+.ms-frame {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin: 4px;
+    padding: 6px;
+    background: #c0c0c0;
+    border: 3px solid;
+    border-color: #fff #808080 #808080 #fff;
+}
+
+/* ----- top panel: counter, smiley, flag toggle, timer ----- */
+
+.ms-panel {
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 4px 5px;
+    border: 2px solid;
+    border-color: #808080 #fff #fff #808080;
+}
+
+.ms-led {
+    font-family: Consolas, 'Lucida Console', 'Courier New', monospace;
+    font-size: 22px;
+    font-weight: bold;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+    letter-spacing: 1px;
+    color: #f00;
+    background: #000;
+    padding: 1px 3px;
+    border: 1px solid;
+    border-color: #808080 #fff #fff #808080;
+}
+
+.ms-panel-mid { display: flex; gap: 4px; }
+
+.ms-face, .ms-flagmode {
+    width: 26px;
+    height: 26px;
+    padding: 2px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #c0c0c0;
+    border: 2px solid;
+    border-color: #fff #808080 #808080 #fff;
+    cursor: default;
+}
+
+.ms-face:active, .ms-flagmode.on {
+    border-color: #808080 #fff #fff #808080;
+}
+
+.ms-flagmode.on { background: #ababab; }
+
+.ms-face svg { width: 20px; height: 20px; display: block; }
+.ms-flagmode svg { width: 14px; height: 14px; display: block; }
+
+/* ----- grid ----- */
+
+.ms-gridwrap {
+    flex: 0 1 auto;
+    min-height: 0;
+    overflow: auto;
+    border: 3px solid;
+    border-color: #808080 #fff #fff #808080;
+    background: #c0c0c0;
+}
+
+.ms-grid {
+    display: grid;
+    width: max-content;
+    touch-action: manipulation;
+}
+
+.ms-cell {
+    width: 16px;
+    height: 16px;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #c0c0c0;
+    border: 2px solid;
+    border-color: #fff #808080 #808080 #fff;
+    font-size: 12px;
+    font-weight: bold;
+    line-height: 1;
+    color: #000;
+    -webkit-touch-callout: none;
+}
+
+.ms-cell svg { width: 12px; height: 12px; display: block; pointer-events: none; }
+
+/* revealed (and pressed) cells go flat with a thin gray grid line */
+.ms-cell.open, .ms-cell.press {
+    border: 1px solid #808080;
+    border-right: none;
+    border-bottom: none;
+}
+
+.ms-cell.boom { background: #f00; }
+
+.ms-cell.n1 { color: #0000ff; }
+.ms-cell.n2 { color: #008000; }
+.ms-cell.n3 { color: #ff0000; }
+.ms-cell.n4 { color: #000080; }
+.ms-cell.n5 { color: #800000; }
+.ms-cell.n6 { color: #008080; }
+.ms-cell.n7 { color: #000000; }
+.ms-cell.n8 { color: #808080; }

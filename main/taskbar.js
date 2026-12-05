@@ -16,11 +16,13 @@ const Taskbar = (() => {
     }
     updateClock();
     setInterval(updateClock, 1000);
+    clock.addEventListener('dblclick', () => XP.launch('datetime'));
 
     function setStartMenu(open) {
         startMenu.hidden = !open;
         startButton.classList.toggle('active', open);
         startButton.setAttribute('aria-expanded', String(open));
+        window.dispatchEvent(new CustomEvent('xp-startmenu', { detail: open }));
     }
 
     startButton.addEventListener('click', (e) => {
@@ -32,6 +34,7 @@ const Taskbar = (() => {
     document.addEventListener('pointerdown', (e) => {
         if (startMenu.hidden) return;
         if (startMenu.contains(e.target) || startButton.contains(e.target)) return;
+        if (e.target.closest && e.target.closest('.sm-flyout')) return;
         setStartMenu(false);
     });
 
@@ -66,7 +69,9 @@ const Taskbar = (() => {
         { id: 'volume', title: 'Volume',
           click: (el) => {
               el.classList.toggle('muted');
-              el.title = el.classList.contains('muted') ? 'Volume (muted)' : 'Volume';
+              const muted = el.classList.contains('muted');
+              el.title = muted ? 'Volume (muted)' : 'Volume';
+              window.dispatchEvent(new CustomEvent('xp-mute', { detail: muted }));
           } }
     ];
 

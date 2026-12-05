@@ -339,6 +339,8 @@
         ArrowRight: [1, 0], d: [1, 0], 6: [1, 0]
     };
 
+    window.openSnake = openSnake;
+
     document.addEventListener('keydown', (e) => {
         const key = e.key.length === 1 ? e.key.toLowerCase() : e.key;
 

@@ -1,0 +1,45 @@
+/* ===== Notepad ===== */
+
+.np-root {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    background: #ece9d8;
+}
+
+.np-text {
+    flex: 1;
+    min-height: 0;
+    width: 100%;
+    margin: 0;
+    padding: 2px 4px;
+    border: 1px solid #7f9db9;
+    border-radius: 0;
+    resize: none;
+    outline: none;
+    background: #fff;
+    color: #000;
+    font-family: 'Lucida Console', 'Courier New', monospace;
+    font-size: 13px;
+    line-height: 1.35;
+    tab-size: 8;
+    white-space: pre;
+    overflow: auto;
+    user-select: text;
+    -webkit-user-select: text;
+}
+
+.np-text::selection { background: #316ac5; color: #fff; }
+
+.np-text.np-wrap {
+    white-space: pre-wrap;
+    overflow-x: hidden;
+}
+
+.np-status[hidden] { display: none; }
+
+.np-pos {
+    min-width: 96px;
+    text-align: right;
+}

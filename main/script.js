@@ -1,21 +1,40 @@
 // ===== csabi.zip — Windows XP desktop =====
 
 const apps = [
+    { id: 'mycomputer', name: 'My Computer', desc: 'Browse this computer', img: XP.icons.computer, program: 'mycomputer' },
+    { id: 'mydocuments', name: 'My Documents', desc: 'Your files (in this browser)', img: XP.icons.mydocs, program: 'mydocuments' },
+    { id: 'iexplore', name: 'Internet Explorer', desc: 'Browse the web', img: XP.icons.ie, program: 'iexplore' },
+    { id: 'wmplayer', name: 'Media Player', desc: 'Chiptunes & your files', img: XP.icons.mediaplayer, program: 'wmplayer' },
     { id: 'instagram', name: 'instagram', desc: '@csabi.zip', img: 'img/instagram.png', url: 'https://www.instagram.com/csabi.zip' },
     { id: 'spotify', name: 'spotify', desc: 'What I listen to', img: 'img/spotify.png', url: 'https://open.spotify.com/user/31khlgxohmflp7tkwtbr4shpaidm?si=7t5uLS6jTNGfVs3LbS8Qfg' },
     { id: 'steam', name: 'steam', desc: 'csabidotzip', img: 'img/steam.png', url: 'https://steamcommunity.com/id/csabidotzip/' },
     { id: 'github', name: 'github', desc: 'FCsab', img: 'img/github.png', url: 'https://github.com/FCsab' },
     // internal pages open in an XP window instead of a new tab
-    { id: 'japanese', name: 'japanese', desc: 'Kana & kanji practice', img: 'img/japan.png', url: 'japan.html', internal: true, title: '日本語 Practice' }
+    { id: 'japanese', name: 'japanese', desc: 'Kana & kanji practice', img: 'img/japan.png', url: 'japan.html', internal: true, title: '日本語 Practice' },
+    { id: 'recyclebin', name: 'Recycle Bin', desc: 'Deleted files', img: XP.icons.recycle, program: 'recyclebin' }
 ];
 
 function openApp(app) {
-    if (app.internal) {
+    if (app.program) {
+        XP.launch(app.program, ...(app.args || []));
+    } else if (app.internal) {
         openWindow({ id: app.id, title: app.title || app.name, icon: app.img, url: app.url });
     } else {
         window.open(app.url, '_blank', 'noopener');
     }
 }
+
+// Recycle Bin icon: empty vs full
+function updateBinIcon() {
+    const bin = apps.find(a => a.id === 'recyclebin');
+    if (!bin || !bin.el) return;
+    const src = XP.docs.trash().length ? XP.icons.recycleFull : XP.icons.recycle;
+    bin.el.querySelector('img').src = src;
+    const tint = bin.el.querySelector('.icon-tint');
+    tint.style.webkitMaskImage = `url("${src}")`;
+    tint.style.maskImage = `url("${src}")`;
+}
+window.addEventListener('xp-docs-changed', updateBinIcon);
 
 // ---------------------------------------------------------------
 // Desktop icons
@@ -533,9 +552,17 @@ function openAbout() {
 
 function openProperties(app) {
     const id = `props-${app.id}`;
-    const host = (() => {
-        try { return new URL(app.url, location.href).host; } catch { return app.url; }
-    })();
+    let type, target;
+    if (app.program) {
+        type = 'Application';
+        target = `${app.program}.exe`;
+    } else if (app.internal) {
+        type = 'Internal Page';
+        target = app.url;
+    } else {
+        type = 'Internet Shortcut';
+        try { target = new URL(app.url, location.href).host; } catch { target = app.url; }
+    }
     openWindow({
         id,
         title: `${app.name} Properties`,
@@ -545,7 +572,7 @@ function openProperties(app) {
         resizable: false,
         content: dialog(`
             <h2>${app.name}</h2>
-            <p>Type: Internet Shortcut<br>Description: ${app.desc}<br>Target: ${host}</p>
+            <p>Type: ${type}<br>Description: ${app.desc}<br>Target: ${target}</p>
         `, [
             { label: 'Open', action: () => { closeWindow(id); openApp(app); } },
             { label: 'Cancel', action: () => closeWindow(id) }
@@ -556,6 +583,69 @@ function openProperties(app) {
 // ---------------------------------------------------------------
 // Start menu
 // ---------------------------------------------------------------
+
+// ----- All Programs flyouts -----
+const flyouts = [];   // stack of open submenu <ul>s, index = depth
+
+function closeFlyouts(fromDepth = 0) {
+    while (flyouts.length > fromDepth) flyouts.pop().remove();
+}
+
+function openFlyout(anchor, items, depth) {
+    closeFlyouts(depth);
+    const ul = document.createElement('ul');
+    ul.className = 'sm-flyout';
+    items.forEach(it => {
+        const li = document.createElement('li');
+        if (it.sep) {
+            li.className = 'sm-flyout-sep';
+            ul.appendChild(li);
+            return;
+        }
+        const img = document.createElement('img');
+        img.src = it.img;
+        img.alt = '';
+        const label = document.createElement('span');
+        label.textContent = it.label;
+        li.append(img, label);
+        if (it.children) {
+            const arrow = document.createElement('span');
+            arrow.className = 'sm-arrow';
+            arrow.textContent = '▶';
+            li.appendChild(arrow);
+            li.addEventListener('pointerenter', (e) => {
+                if (e.pointerType === 'mouse') openFlyout(li, it.children, depth + 1);
+            });
+            li.addEventListener('click', (e) => {
+                e.stopPropagation();
+                // tap toggles on touch; on mouse it just (re)opens
+                if (flyouts[depth + 1] && flyouts[depth + 1]._anchor === li) closeFlyouts(depth + 1);
+                else openFlyout(li, it.children, depth + 1);
+            });
+        } else {
+            li.addEventListener('pointerenter', () => closeFlyouts(depth + 1));
+            const run = () => { closeFlyouts(); Taskbar.setStartMenu(false); it.action(); };
+            li.addEventListener('click', run);
+        }
+        ul.appendChild(li);
+    });
+    document.body.appendChild(ul);
+    ul._anchor = anchor;
+    const r = anchor.getBoundingClientRect();
+    let x = r.right - 3;
+    if (x + ul.offsetWidth > window.innerWidth - 2) x = Math.max(2, r.left - ul.offsetWidth + 3);
+    let y = r.top - 2;
+    if (y + ul.offsetHeight > window.innerHeight - 32) y = Math.max(2, window.innerHeight - 32 - ul.offsetHeight);
+    ul.style.left = `${x}px`;
+    ul.style.top = `${y}px`;
+    flyouts[depth] = ul;
+}
+
+document.addEventListener('pointerdown', (e) => {
+    if (!e.target.closest || !e.target.closest('#start-menu, #start-button, .sm-flyout')) closeFlyouts();
+});
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeFlyouts(); });
+window.addEventListener('xp-startmenu', (e) => { if (!e.detail) closeFlyouts(); });
 
 function buildStartMenu() {
     const left = document.getElementById('sm-left');
@@ -579,7 +669,7 @@ function buildStartMenu() {
             text.appendChild(s);
         }
         li.append(icon, text);
-        const run = () => { Taskbar.setStartMenu(false); action(); };
+        const run = () => { closeFlyouts(); Taskbar.setStartMenu(false); action(); };
         li.addEventListener('click', run);
         li.addEventListener('keydown', e => { if (e.key === 'Enter') run(); });
         return li;
@@ -589,14 +679,89 @@ function buildStartMenu() {
         li.className = 'sm-sep';
         return li;
     };
+    const launch = (id) => () => XP.launch(id);
+    const social = (id) => {
+        const app = apps.find(a => a.id === id);
+        return { img: app.img, label: app.name, action: () => openApp(app) };
+    };
 
-    apps.forEach(app => left.appendChild(item(app.img, app.name, app.desc, () => openApp(app))));
+    // left: pinned browser + most-used programs + All Programs
+    left.appendChild(item(XP.icons.ie, 'Internet Explorer', 'Browse the web', launch('iexplore')));
+    left.appendChild(sep());
+    left.appendChild(item(XP.icons.notepad, 'Notepad', null, launch('notepad')));
+    left.appendChild(item(XP.icons.mediaplayer, 'Media Player', null, launch('wmplayer')));
+    left.appendChild(item(XP.icons.paint, 'Paint', null, launch('mspaint')));
+    left.appendChild(item(XP.icons.minesweeper, 'Minesweeper', null, launch('winmine')));
+    left.appendChild(item(XP.icons.solitaire, 'Solitaire', null, launch('sol')));
+    left.appendChild(item('img/japan.png', 'Japanese Practice', null,
+        () => openApp(apps.find(a => a.id === 'japanese'))));
+    left.appendChild(sep());
 
+    const allPrograms = [
+        {
+            img: XP.icons.folder, label: 'Accessories', children: [
+                { img: XP.icons.calculator, label: 'Calculator', action: launch('calc') },
+                { img: XP.icons.charmap, label: 'Character Map', action: launch('charmap') },
+                { img: XP.icons.cmd, label: 'Command Prompt', action: launch('cmd') },
+                { img: XP.icons.notepad, label: 'Notepad', action: launch('notepad') },
+                { img: XP.icons.paint, label: 'Paint', action: launch('mspaint') }
+            ]
+        },
+        {
+            img: XP.icons.folder, label: 'Games', children: [
+                { img: XP.icons.minesweeper, label: 'Minesweeper', action: launch('winmine') },
+                { img: XP.icons.solitaire, label: 'Solitaire', action: launch('sol') }
+            ]
+        },
+        { sep: true },
+        { img: XP.icons.mediaplayer, label: 'Windows Media Player', action: launch('wmplayer') },
+        { img: XP.icons.messenger, label: 'Windows Messenger', action: launch('msmsgs') },
+        { img: XP.icons.ie, label: 'Internet Explorer', action: launch('iexplore') },
+        { img: 'img/japan.png', label: 'Japanese Practice', action: () => openApp(apps.find(a => a.id === 'japanese')) },
+        {
+            img: XP.icons.folder, label: 'Socials', children: [
+                social('instagram'), social('spotify'), social('steam'), social('github')
+            ]
+        }
+    ];
+    // built manually (not via item()) so it has no launch-on-click handler
+    const all = document.createElement('li');
+    all.className = 'sm-item has-flyout';
+    all.tabIndex = 0;
+    const allIcon = document.createElement('img');
+    allIcon.src = XP.icons.folder;
+    allIcon.alt = '';
+    const allText = document.createElement('div');
+    allText.className = 'sm-item-text';
+    const allLabel = document.createElement('b');
+    allLabel.textContent = 'All Programs';
+    allText.appendChild(allLabel);
+    const arrow = document.createElement('span');
+    arrow.className = 'sm-arrow';
+    arrow.textContent = '▶';
+    all.append(allIcon, allText, arrow);
+    all.addEventListener('pointerenter', (e) => {
+        if (e.pointerType === 'mouse') openFlyout(all, allPrograms, 0);
+    });
+    const toggleAll = () => {
+        if (flyouts[0] && flyouts[0]._anchor === all) closeFlyouts();
+        else openFlyout(all, allPrograms, 0);
+    };
+    all.addEventListener('click', (e) => { e.stopPropagation(); toggleAll(); });
+    all.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleAll(); }
+    });
+    left.appendChild(all);
+
+    // right: places + system
+    right.appendChild(item(XP.icons.mydocs, 'My Documents', null, launch('mydocuments')));
+    right.appendChild(item(XP.icons.computer, 'My Computer', null, launch('mycomputer')));
+    right.appendChild(item(XP.icons.display, 'Control Panel', null, launch('display')));
+    right.appendChild(item(XP.icons.help, 'Help and Support', null, launch('help')));
+    right.appendChild(item(XP.icons.run, 'Run...', null, launch('run')));
+    right.appendChild(sep());
     right.appendChild(item('img/github.png', 'Source Code', null,
         () => window.open('https://github.com/FCsab/FCsab.github.io', '_blank', 'noopener')));
-    right.appendChild(item('img/japan.png', 'Japanese Practice', null,
-        () => openApp(apps.find(a => a.id === 'japanese'))));
-    right.appendChild(sep());
     right.appendChild(item('img/windows-xp.jpg', 'System Properties', null, openAbout));
 
     // header avatar: GitHub profile picture, falls back to the wallpaper
@@ -653,6 +818,7 @@ function showShutdown() {
 // ---------------------------------------------------------------
 
 createIcons();
+updateBinIcon();
 arrangeIcons();
 buildStartMenu();
 window.addEventListener('resize', fitIconsToScreen);

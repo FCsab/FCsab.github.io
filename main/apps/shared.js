@@ -148,10 +148,13 @@ const XP = (() => {
             '',
             'Things to try:',
             '  - Notepad saves into My Documents (stored in this browser).',
-            '  - Windows Media Player plays audio or video files from your computer.',
-            '  - Paint, Minesweeper, Calculator and Command Prompt are in Start > All Programs.',
-            '  - Type "help" in Command Prompt.',
-            '  - There is also a secret. Old-school gamers might find it.',
+            '  - Media Player plays the built-in chiptunes or your own audio/video files.',
+            '  - Start > All Programs has Paint, Minesweeper, Solitaire, Calculator,',
+            '    Command Prompt, Character Map, Messenger and more.',
+            '  - Right-click the desktop > Properties to change the wallpaper.',
+            '  - Type "help" in Command Prompt, or use Run... from the Start menu.',
+            '  - There is a secret. Old-school gamers might find it (try the Konami code).',
+            '  - Three friends sometimes visit. Type their names on the desktop...',
             '',
             '- csabi'
         ].join('\r\n')
