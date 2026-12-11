@@ -9,6 +9,7 @@ const apps = [
     { id: 'spotify', name: 'spotify', desc: 'What I listen to', img: 'img/spotify.png', url: 'https://open.spotify.com/user/31khlgxohmflp7tkwtbr4shpaidm?si=7t5uLS6jTNGfVs3LbS8Qfg' },
     { id: 'steam', name: 'steam', desc: 'csabidotzip', img: 'img/steam.png', url: 'https://steamcommunity.com/id/csabidotzip/' },
     { id: 'github', name: 'github', desc: 'FCsab', img: 'img/github.png', url: 'https://github.com/FCsab' },
+    { id: 'pgp', name: 'pgp', desc: 'Public key · C10D C5C6 315A BF40 EA32 0E32 EE0C B7FC 9AE8 7CF4', img: 'img/pgp.png', url: 'pgp.asc' },
     // internal pages open in an XP window instead of a new tab
     { id: 'japanese', name: 'japanese', desc: 'Kana & kanji practice', img: 'img/japan.png', url: 'japan.html', internal: true, title: '日本語 Practice' },
     { id: 'recyclebin', name: 'Recycle Bin', desc: 'Deleted files', img: XP.icons.recycle, program: 'recyclebin' }
