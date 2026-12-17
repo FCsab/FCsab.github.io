@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DeepSeek Cheap Clock</title>
+<style>
+  :root{
+    --bg:#0e1116; --card:#161b22; --line:#232a33;
+    --txt:#e6edf3; --dim:#8b949e;
+    --cheap:#3fb950; --peak:#f85149; --cheapbg:#0f2417; --peakbg:#2a1416;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    background:var(--bg);color:var(--txt);
+    font:15px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;
+  }
+  .wrap{width:100%;max-width:520px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:28px;margin-bottom:16px}
+  .status{font-size:13px;letter-spacing:.18em;text-transform:uppercase;color:var(--dim)}
+  .big{font-size:44px;font-weight:700;margin:6px 0 2px;letter-spacing:.02em}
+  .big.cheap{color:var(--cheap)} .big.peak{color:var(--peak)}
+  .sub{color:var(--dim);font-size:14px}
+  .pill{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;margin-top:14px}
+  .pill.cheap{background:var(--cheapbg);color:var(--cheap)}
+  .pill.peak{background:var(--peakbg);color:var(--peak)}
+  .row{display:flex;justify-content:space-between;align-items:baseline;padding:10px 0;border-bottom:1px solid var(--line)}
+  .row:last-child{border-bottom:0}
+  .row .k{color:var(--dim);font-size:13px}
+  .row .v{font-size:16px}
+  .count{font-size:30px;font-weight:700;font-variant-numeric:tabular-nums}
+  h2{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--dim);margin-bottom:12px}
+  .sched{display:flex;flex-direction:column;gap:6px}
+  .seg{display:flex;justify-content:space-between;padding:7px 12px;border-radius:8px;font-size:13px}
+  .seg.cheap{background:var(--cheapbg)} .seg.peak{background:var(--peakbg)}
+  .seg .t{font-variant-numeric:tabular-nums}
+  .seg.cheap .s{color:var(--cheap)} .seg.peak .s{color:var(--peak)}
+  .seg.now{outline:1px solid var(--txt)}
+  footer{color:var(--dim);font-size:11.5px;line-height:1.6;padding:0 4px}
+  .clock{font-variant-numeric:tabular-nums}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card">
+    <div class="status" id="statusLabel">checking…</div>
+    <div class="big" id="big">—</div>
+    <div class="sub" id="sub"></div>
+    <div class="pill" id="pill"></div>
+  </div>
+
+  <div class="card">
+    <div class="row"><span class="k">Budapest time</span><span class="v clock" id="now">—</span></div>
+    <div class="row"><span class="k" id="nextLabel">next change</span><span class="v" id="nextAt">—</span></div>
+    <div class="row"><span class="k" id="leftLabel">time left</span><span class="v count" id="left">—</span></div>
+  </div>
+
+  <div class="card">
+    <h2>Today's schedule (Budapest)</h2>
+    <div class="sched" id="sched"></div>
+  </div>
+
+  <footer>
+    Peak = Beijing Mon–Fri 09:00–12:00 &amp; 14:00–18:00. Weekends and listed Chinese
+    holidays are off-peak all day. Make-up workdays (调休) are not modeled.
+    Holiday list is approximate — edit <code>HOLIDAYS</code> in the source.
+    Uses your system clock, converted to Europe/Budapest.
+  </footer>
+</div>
+
+<script>
+const TZ = "Europe/Budapest";
+
+// Approximate Chinese public holidays (off-peak all day). Edit as needed.
+const HOLIDAYS = new Set([
+  // 2025
+  "2025-01-01","2025-01-28","2025-01-29","2025-01-30","2025-01-31",
+  "2025-02-01","2025-02-02","2025-02-03","2025-02-04",
+  "2025-04-04","2025-04-05","2025-04-06",
+  "2025-05-01","2025-05-02","2025-05-03","2025-05-04","2025-05-05",
+  "2025-05-31","2025-06-01","2025-06-02",
+  "2025-10-01","2025-10-02","2025-10-03","2025-10-04","2025-10-05",
+  "2025-10-06","2025-10-07","2025-10-08",
+  // 2026
+  "2026-01-01","2026-02-16","2026-02-17","2026-02-18","2026-02-19",
+  "2026-02-20","2026-02-21","2026-02-22",
+  "2026-04-05","2026-04-06","2026-04-07",
+  "2026-05-01","2026-05-02","2026-05-03","2026-05-04","2026-05-05",
+  "2026-06-19","2026-06-20","2026-06-21",
+  "2026-09-25","2026-09-26","2026-09-27",
+  "2026-10-01","2026-10-02","2026-10-03","2026-10-04","2026-10-05",
+  "2026-10-06","2026-10-07"
+]);
+
+const PEAK_WINTER = [[120,300],[420,660]];   // 02-05, 07-11
+const PEAK_SUMMER = [[180,360],[480,720]];   // 03-06, 08-12
+
+function budapestParts(date){
+  try{
+    const p = new Intl.DateTimeFormat("en-GB",{
+      timeZone:TZ, hourCycle:"h23",
+      year:"numeric",month:"2-digit",day:"2-digit",
+      hour:"2-digit",minute:"2-digit",second:"2-digit",weekday:"short"
+    }).formatToParts(date).reduce((o,x)=>(o[x.type]=x.value,o),{});
+    return {
+      y:+p.year, m:+p.month, d:+p.day,
+      h:+p.hour, mi:+p.minute, s:+p.second,
+      wd:p.weekday
+    };
+  }catch(e){
+    // Fallback: treat local system time as Hungarian.
+    return {y:date.getFullYear(),m:date.getMonth()+1,d:date.getDate(),
+            h:date.getHours(),mi:date.getMinutes(),s:date.getSeconds(),
+            wd:["Sun","Mon","Tue","Wed","Thu","Fri","Sat"][date.getDay()]};
+  }
+}
+
+function offsetMinutes(date,b){
+  const asUTC = Date.UTC(b.y,b.m-1,b.d,b.h,b.mi,b.s);
+  return Math.round((asUTC - date.getTime())/60000);
+}
+
+function pad(n){return String(n).padStart(2,"0");}
+function iso(y,m,d){return y+"-"+pad(m)+"-"+pad(d);}
+function hhmm(min){return pad(Math.floor(min/60)%24)+":"+pad(min%60);}
+
+// Peak intervals (minutes-of-day) for a given calendar date.
+function peaksFor(y,m,d,wd,summer){
+  if(wd==="Sat"||wd==="Sun") return [];
+  if(HOLIDAYS.has(iso(y,m,d))) return [];
+  return summer ? PEAK_SUMMER : PEAK_WINTER;
+}
+
+// Build merged state segments over today + next 3 days, in absolute minutes.
+function buildTimeline(now, b, summer){
+  const events = [{abs:0, state:"off"}];
+  for(let i=0;i<4;i++){
+    const dt = new Date(Date.UTC(b.y,b.m-1,b.d+i));
+    const wd = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"][dt.getUTCDay()];
+    const peaks = peaksFor(dt.getUTCFullYear(),dt.getUTCMonth()+1,dt.getUTCDate(),wd,summer);
+    for(const [s,e] of peaks){
+      events.push({abs:i*1440+s, state:"peak"});
+      events.push({abs:i*1440+e, state:"off"});
+    }
+  }
+  events.sort((a,b)=>a.abs-b.abs);
+  // merge consecutive same-state
+  const segs=[];
+  for(const ev of events){
+    if(segs.length && segs[segs.length-1].state===ev.state) continue;
+    segs.push(ev);
+  }
+  return segs;
+}
+
+function dayLabel(i,b){
+  if(i===0) return "today";
+  if(i===1) return "tomorrow";
+  const dt=new Date(Date.UTC(b.y,b.m-1,b.d+i));
+  return ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"][dt.getUTCDay()];
+}
+
+function fmtDur(mins){
+  const total=Math.max(0,Math.round(mins*60));
+  const h=Math.floor(total/3600), m=Math.floor((total%3600)/60), s=total%60;
+  return (h>0? h+"h ":"")+pad(m)+"m "+pad(s)+"s";
+}
+
+function render(){
+  const now = new Date();
+  const b = budapestParts(now);
+  const off = offsetMinutes(now,b);
+  const summer = off===120;
+  const nowAbs = b.h*60 + b.mi + b.s/60;
+
+  const segs = buildTimeline(now,b,summer);
+  let cur=segs[0], next=null;
+  for(let i=0;i<segs.length;i++){
+    if(segs[i].abs<=nowAbs) cur=segs[i];
+    else { next=segs[i]; break; }
+  }
+  const cheap = cur.state==="off";
+  const leftMin = next ? next.abs-nowAbs : 0;
+
+  document.getElementById("now").textContent =
+    pad(b.h)+":"+pad(b.mi)+":"+pad(b.s)+"  ("+(summer?"CEST":"CET")+")";
+
+  const big=document.getElementById("big");
+  big.textContent = cheap ? "CHEAP" : "EXPENSIVE";
+  big.className = "big "+(cheap?"cheap":"peak");
+  document.getElementById("statusLabel").textContent =
+    cheap ? "off-peak pricing" : "peak pricing";
+  document.getElementById("sub").textContent =
+    cheap ? "Good time to run agents." : "Wait if you can — costs ~2×.";
+
+  const pill=document.getElementById("pill");
+  pill.className="pill "+(cheap?"cheap":"peak");
+  pill.textContent = cheap ? "▼ half price" : "▲ full price";
+
+  const nDay = next ? Math.floor(next.abs/1440) : 0;
+  const nMin = next ? next.abs%1440 : 0;
+  document.getElementById("nextLabel").textContent =
+    cheap ? "cheap until (stop)" : "peak until (start)";
+  document.getElementById("nextAt").textContent =
+    next ? hhmm(nMin)+" "+dayLabel(nDay,b) : "—";
+  document.getElementById("leftLabel").textContent =
+    cheap ? "cheap time left" : "until cheap";
+  document.getElementById("left").textContent = fmtDur(leftMin);
+  document.getElementById("left").style.color = cheap ? "var(--cheap)" : "var(--peak)";
+
+  // Today's schedule
+  const todayPeaks = peaksFor(b.y,b.m,b.d,b.wd,summer);
+  const bounds=[0,...todayPeaks.flat(),1440];
+  const sched=document.getElementById("sched");
+  sched.innerHTML="";
+  let isPeak=false;
+  for(let i=0;i<bounds.length-1;i++){
+    const s=bounds[i], e=bounds[i+1];
+    if(e<=s) continue;
+    const state = isPeak?"peak":"cheap";
+    const div=document.createElement("div");
+    const active = nowAbs>=s && nowAbs<e;
+    div.className="seg "+state+(active?" now":"");
+    div.innerHTML='<span class="t">'+hhmm(s)+"–"+hhmm(e)+'</span>'+
+                  '<span class="s">'+(state==="cheap"?"cheap":"peak")+"</span>";
+    sched.appendChild(div);
+    isPeak=!isPeak;
+  }
+  if(todayPeaks.length===0){
+    sched.innerHTML='<div class="seg cheap"><span class="t">00:00–24:00</span><span class="s">cheap all day</span></div>';
+  }
+}
+
+render();
+setInterval(render,1000);
+</script>
+</body>
+</html>
