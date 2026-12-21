@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <title>kanjilookup</title>
+    <meta name="theme-color" content="#201d1d" />
+
+    
+<script type="module">
+import init, * as bindings from '/kanji/kanji-app-8daf55250c7d3bb6.js';
+
+window.wasmBindings = bindings;
+
+let wasm;
+try {
+
+    wasm = await init({ module_or_path: '/kanji/kanji-app-979a14c08c25431f_bg.wasm' });
+} catch (error) {
+    dispatchEvent(new CustomEvent("TrunkApplicationStartupFailed", {detail: {error}}));
+    throw error;
+}
+
+
+dispatchEvent(new CustomEvent("TrunkApplicationStarted", {detail: {wasm}}));
+
+</script>
+    <link rel="icon" href="/kanji/favicon-32-d6b327aef914e0bc.png" integrity="sha384-FNdyU8OGn924uvkKRB756MvXYjno5xrny5ZOmK6y7TRabU/+sDz6RNvTFKQ5GymU"/>
+    <base href="/kanji/" />
+
+    <style>
+        html {
+            touch-action: manipulation;
+        }
+        html, body {
+            overflow: hidden;
+            margin: 0;
+            padding: 0;
+            height: 100%;
+            width: 100%;
+            background: #201d1d;
+            color: #fdfcfc;
+            font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        }
+        canvas {
+            position: absolute;
+            inset: 0;
+            display: block;
+            width: 100%;
+            height: 100%;
+            outline: none;
+        }
+        #loading_text {
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            color: #8a8585;
+            font-size: 14px;
+            letter-spacing: 0.02em;
+        }
+        #loading_text .mark {
+            color: #fdfcfc;
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+    </style>
+<link rel="modulepreload" href="/kanji/kanji-app-8daf55250c7d3bb6.js" crossorigin="anonymous" integrity="sha384-IWs8gjAIGnX+QuazyzgTD58uriRh8CCwDSGmLgd+KTxxNRFOOnwA8STm7d3ZjlfJ"><link rel="preload" href="/kanji/kanji-app-979a14c08c25431f_bg.wasm" crossorigin="anonymous" integrity="sha384-Hzd+RFJqVtqcvKdMgKqfDC/bdPeDbfV4tKEh9i/7YFvzoWLCEBD9a9AUTszPDBEZ" as="fetch" type="application/wasm"></head>
+<body>
+    <canvas id="the_canvas_id" tabindex="0"></canvas>
+    <div id="loading_text">
+        <div class="mark">kanjilookup</div>
+        <div>loading… first launch parses the offline kanji data</div>
+        <noscript>You need JavaScript enabled to run kanjilookup.</noscript>
+    </div>
+</body>
+</html>
