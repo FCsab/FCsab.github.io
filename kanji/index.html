@@ -94,7 +94,7 @@ window.wasmBindings = bindings;
 
 let wasm;
 try {
-    wasm = await __trunkInitializer(init, '/kanji/kanji-app-ae883e80f2e68310_bg.wasm', 55758804, initializer(), true);
+    wasm = await __trunkInitializer(init, '/kanji/kanji-app-8a8d54bc21e93421_bg.wasm', 55758754, initializer(), true);
 } catch (error) {
     dispatchEvent(new CustomEvent("TrunkApplicationStartupFailed", {detail: {error}}));
     throw error;
@@ -162,7 +162,7 @@ dispatchEvent(new CustomEvent("TrunkApplicationStarted", {detail: {wasm}}));
         #progress::-webkit-progress-value { background: #007aff; }
         #progress::-moz-progress-bar { background: #007aff; }
     </style>
-<link rel="modulepreload" href="/kanji/kanji-app-d0e3e414e2c99703.js" crossorigin="anonymous" integrity="sha384-NlzScVGZhbjntllVKx83E12X0Hkp4MWnRDaGSXhvrEv+9vSeg80w10UjCuppCII1"><link rel="modulepreload" href="/kanji/initializer-ce7e0bef1d04c13e.mjs" crossorigin="anonymous" integrity="sha384-3J3pxboqJYoV3r4JdsmgT9lFU4NMG2ie0CGWvbL/B0gefjh/8yR7+SvlmoXHN1sp"><link rel="preload" href="/kanji/kanji-app-ae883e80f2e68310_bg.wasm" crossorigin="anonymous" integrity="sha384-1cMa/Db7MqlgKYFJYkey0dd+7qTs6O85snasgCn8KVmhe7zzZLCOaqQim/pkdcPE" as="fetch" type="application/wasm"></head>
+<link rel="modulepreload" href="/kanji/kanji-app-d0e3e414e2c99703.js" crossorigin="anonymous" integrity="sha384-NlzScVGZhbjntllVKx83E12X0Hkp4MWnRDaGSXhvrEv+9vSeg80w10UjCuppCII1"><link rel="modulepreload" href="/kanji/initializer-ce7e0bef1d04c13e.mjs" crossorigin="anonymous" integrity="sha384-3J3pxboqJYoV3r4JdsmgT9lFU4NMG2ie0CGWvbL/B0gefjh/8yR7+SvlmoXHN1sp"><link rel="preload" href="/kanji/kanji-app-8a8d54bc21e93421_bg.wasm" crossorigin="anonymous" integrity="sha384-faEs+XUddYmyAcB72t7zyNE6A22Ybl5VYFnj+4XqBeAqeCHNa4Xx0ZDrVwyAhG2c" as="fetch" type="application/wasm"></head>
 <body>
     <canvas id="the_canvas_id" tabindex="0"></canvas>
     <div id="loading_text">
