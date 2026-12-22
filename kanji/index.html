@@ -87,14 +87,14 @@ async function __trunkInitializer(init, source, sourceSize, initializer, initWit
 }
 
 
-import init, * as bindings from '/kanji/kanji-app-d0e3e414e2c99703.js';
+import init, * as bindings from '/kanji/kanji-app-7c5e8ae92c5901e6.js';
 import initializer from '/kanji/initializer-ce7e0bef1d04c13e.mjs';
 
 window.wasmBindings = bindings;
 
 let wasm;
 try {
-    wasm = await __trunkInitializer(init, '/kanji/kanji-app-8a8d54bc21e93421_bg.wasm', 55758754, initializer(), true);
+    wasm = await __trunkInitializer(init, '/kanji/kanji-app-ef36d496d860010b_bg.wasm', 4833637, initializer(), true);
 } catch (error) {
     dispatchEvent(new CustomEvent("TrunkApplicationStartupFailed", {detail: {error}}));
     throw error;
@@ -105,6 +105,11 @@ dispatchEvent(new CustomEvent("TrunkApplicationStarted", {detail: {wasm}}));
 
 </script>
     <link rel="icon" href="/kanji/favicon-32-d6b327aef914e0bc.png" integrity="sha384-FNdyU8OGn924uvkKRB756MvXYjno5xrny5ZOmK6y7TRabU/+sDz6RNvTFKQ5GymU"/>
+    
+    
+    
+    
+    
     
     
     
@@ -162,12 +167,12 @@ dispatchEvent(new CustomEvent("TrunkApplicationStarted", {detail: {wasm}}));
         #progress::-webkit-progress-value { background: #007aff; }
         #progress::-moz-progress-bar { background: #007aff; }
     </style>
-<link rel="modulepreload" href="/kanji/kanji-app-d0e3e414e2c99703.js" crossorigin="anonymous" integrity="sha384-NlzScVGZhbjntllVKx83E12X0Hkp4MWnRDaGSXhvrEv+9vSeg80w10UjCuppCII1"><link rel="modulepreload" href="/kanji/initializer-ce7e0bef1d04c13e.mjs" crossorigin="anonymous" integrity="sha384-3J3pxboqJYoV3r4JdsmgT9lFU4NMG2ie0CGWvbL/B0gefjh/8yR7+SvlmoXHN1sp"><link rel="preload" href="/kanji/kanji-app-8a8d54bc21e93421_bg.wasm" crossorigin="anonymous" integrity="sha384-faEs+XUddYmyAcB72t7zyNE6A22Ybl5VYFnj+4XqBeAqeCHNa4Xx0ZDrVwyAhG2c" as="fetch" type="application/wasm"></head>
+<link rel="modulepreload" href="/kanji/kanji-app-7c5e8ae92c5901e6.js" crossorigin="anonymous" integrity="sha384-3nfJJBeF3QP2SALC7np7ca4BX35vTr6LWV2Iv0TSB9zIwvh48bAZ55fFhbJHur49"><link rel="modulepreload" href="/kanji/initializer-ce7e0bef1d04c13e.mjs" crossorigin="anonymous" integrity="sha384-3J3pxboqJYoV3r4JdsmgT9lFU4NMG2ie0CGWvbL/B0gefjh/8yR7+SvlmoXHN1sp"><link rel="preload" href="/kanji/kanji-app-ef36d496d860010b_bg.wasm" crossorigin="anonymous" integrity="sha384-CsWF1ri1JmMiuHhQnT8nody2GvPxuMM4poO+xcApnrR4dwL9rXHVEJdUjXFLRcYn" as="fetch" type="application/wasm"></head>
 <body>
     <canvas id="the_canvas_id" tabindex="0"></canvas>
     <div id="loading_text">
         <div class="mark">kanjilookup</div>
-        <div>loading… first visit downloads the offline kanji data</div>
+        <div id="loading_detail">loading… first visit downloads the offline kanji data</div>
         <progress id="progress" max="100" value="0"></progress>
         <noscript>You need JavaScript enabled to run kanjilookup.</noscript>
     </div>
