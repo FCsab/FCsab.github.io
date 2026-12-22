@@ -8,14 +8,14 @@
 
     
 <script type="module">
-import init, * as bindings from '/kanji/kanji-app-8a73dfb4f7754087.js';
+import init, * as bindings from '/kanji/kanji-app-6a0da84a540ed25b.js';
 
 window.wasmBindings = bindings;
 
 let wasm;
 try {
 
-    wasm = await init({ module_or_path: '/kanji/kanji-app-497636da62b6de06_bg.wasm' });
+    wasm = await init({ module_or_path: '/kanji/kanji-app-00d199184226e7a5_bg.wasm' });
 } catch (error) {
     dispatchEvent(new CustomEvent("TrunkApplicationStartupFailed", {detail: {error}}));
     throw error;
@@ -66,7 +66,7 @@ dispatchEvent(new CustomEvent("TrunkApplicationStarted", {detail: {wasm}}));
             margin-bottom: 10px;
         }
     </style>
-<link rel="modulepreload" href="/kanji/kanji-app-8a73dfb4f7754087.js" crossorigin="anonymous" integrity="sha384-1A9qUDiDIuCgLDUNoUPgaQ9XxgzPWHYB7eAnQXI1jj0RODNf/q2FzPd8P33zUuK7"><link rel="preload" href="/kanji/kanji-app-497636da62b6de06_bg.wasm" crossorigin="anonymous" integrity="sha384-3fm9iP9HQRJ3aR9fJ1gPujpzjgqXOkoUmL85xEHqmOB4VGGHZI81PqEc7MtbDvhs" as="fetch" type="application/wasm"></head>
+<link rel="modulepreload" href="/kanji/kanji-app-6a0da84a540ed25b.js" crossorigin="anonymous" integrity="sha384-249dXadZeHDGXzNe8P2b0qUbPkOSEGnVi17g5xet5WvbpTKWRlJtefg5ricAEeeU"><link rel="preload" href="/kanji/kanji-app-00d199184226e7a5_bg.wasm" crossorigin="anonymous" integrity="sha384-qNbghA9ZjNxmNLSJ5UwZhqLZ8XPrHFH6RYr87LqUpga64eQybqhF2jv5F5mvBsI+" as="fetch" type="application/wasm"></head>
 <body>
     <canvas id="the_canvas_id" tabindex="0"></canvas>
     <div id="loading_text">
