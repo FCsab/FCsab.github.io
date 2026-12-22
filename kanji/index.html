@@ -2,20 +2,99 @@
 <html lang="en">
 <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>kanjilookup</title>
+    <meta name="description" content="Offline joyo kanji lookup with stroke order, readings, meanings and example words. Works offline." />
+    <meta property="og:title" content="kanjilookup" />
+    <meta property="og:description" content="Offline joyo kanji lookup with stroke order, readings, meanings and example words." />
     <meta name="theme-color" content="#201d1d" />
+    <link rel="manifest" href="manifest.webmanifest" />
 
     
 <script type="module">
-import init, * as bindings from '/kanji/kanji-app-6a0da84a540ed25b.js';
+async function __trunkInitializer(init, source, sourceSize, initializer, initWithObject, compressAlgorithm) {
+  if (initializer === undefined) {
+    return await init(initWithObject ? { module_or_path: source } : source);
+  }
+
+  const {
+    onStart, onProgress, onComplete, onSuccess, onFailure
+  } = initializer;
+
+  onStart?.();
+
+  const response = fetch(source)
+      .then((response) => {
+        const headers = response.headers;
+        const status = response.status;
+        const statusText = response.statusText;
+
+        const total = sourceSize;
+        let current = 0;
+
+        let reader = undefined;
+        if (compressAlgorithm) {
+          reader = response.body.pipeThrough(new DecompressionStream(compressAlgorithm)).getReader();
+        } else {
+          reader = response.body.getReader();
+        }
+
+        const stream = new ReadableStream({
+          start(controller) {
+            function push() {
+              reader.read().then(({done, value}) => {
+                if (done) {
+                  // With compression, `current` counts decompressed bytes and is not comparable to `total`.
+                  // Without it, a stream which ended early must not be reported as complete.
+                  if (compressAlgorithm || current >= total) {
+                    onProgress?.({current: total, total});
+                  }
+                  controller.close();
+                  return;
+                }
+
+                current += value.byteLength;
+                onProgress?.({current, total});
+                controller.enqueue(value);
+                push();
+              }, (error) => controller.error(error));
+            }
+
+            push();
+          },
+        });
+
+        return {
+          stream, init: {
+            headers, status, statusText
+          }
+        };
+      })
+      .then(({stream, init}) =>
+          new Response(stream, init),
+      );
+
+  return init(initWithObject ? { module_or_path: response } : response)
+      .then((value) => {
+        onComplete?.();
+        onSuccess?.(value);
+        return value;
+      }, (reason) => {
+        onComplete?.();
+        onFailure?.(reason);
+        return reason;
+      });
+}
+
+
+import init, * as bindings from '/kanji/kanji-app-d0e3e414e2c99703.js';
+import initializer from '/kanji/initializer-ce7e0bef1d04c13e.mjs';
 
 window.wasmBindings = bindings;
 
 let wasm;
 try {
-
-    wasm = await init({ module_or_path: '/kanji/kanji-app-00cb28d0d4f86139_bg.wasm' });
+    wasm = await __trunkInitializer(init, '/kanji/kanji-app-ae883e80f2e68310_bg.wasm', 55758804, initializer(), true);
 } catch (error) {
     dispatchEvent(new CustomEvent("TrunkApplicationStartupFailed", {detail: {error}}));
     throw error;
@@ -26,6 +105,10 @@ dispatchEvent(new CustomEvent("TrunkApplicationStarted", {detail: {wasm}}));
 
 </script>
     <link rel="icon" href="/kanji/favicon-32-d6b327aef914e0bc.png" integrity="sha384-FNdyU8OGn924uvkKRB756MvXYjno5xrny5ZOmK6y7TRabU/+sDz6RNvTFKQ5GymU"/>
+    
+    
+    
+    
     <base href="/kanji/" />
 
     <style>
@@ -55,9 +138,10 @@ dispatchEvent(new CustomEvent("TrunkApplicationStarted", {detail: {wasm}}));
             left: 50%;
             top: 50%;
             transform: translate(-50%, -50%);
+            width: min(360px, 80vw);
             text-align: center;
-            color: #8a8585;
-            font-size: 14px;
+            color: #9a9898;
+            font-size: 13px;
             letter-spacing: 0.02em;
         }
         #loading_text .mark {
@@ -65,14 +149,34 @@ dispatchEvent(new CustomEvent("TrunkApplicationStarted", {detail: {wasm}}));
             font-size: 28px;
             margin-bottom: 10px;
         }
+        #progress {
+            width: 100%;
+            height: 4px;
+            margin: 12px 0 4px;
+            appearance: none;
+            border: 0;
+            background: #302c2c;
+            color: #007aff;
+        }
+        #progress::-webkit-progress-bar { background: #302c2c; }
+        #progress::-webkit-progress-value { background: #007aff; }
+        #progress::-moz-progress-bar { background: #007aff; }
     </style>
-<link rel="modulepreload" href="/kanji/kanji-app-6a0da84a540ed25b.js" crossorigin="anonymous" integrity="sha384-249dXadZeHDGXzNe8P2b0qUbPkOSEGnVi17g5xet5WvbpTKWRlJtefg5ricAEeeU"><link rel="preload" href="/kanji/kanji-app-00cb28d0d4f86139_bg.wasm" crossorigin="anonymous" integrity="sha384-PzsuZZqGoK4SOLI+szngA4r4yX16etn5KueZ4Bsht4QVp4jX9zjtfZVVu8k8KBxF" as="fetch" type="application/wasm"></head>
+<link rel="modulepreload" href="/kanji/kanji-app-d0e3e414e2c99703.js" crossorigin="anonymous" integrity="sha384-NlzScVGZhbjntllVKx83E12X0Hkp4MWnRDaGSXhvrEv+9vSeg80w10UjCuppCII1"><link rel="modulepreload" href="/kanji/initializer-ce7e0bef1d04c13e.mjs" crossorigin="anonymous" integrity="sha384-3J3pxboqJYoV3r4JdsmgT9lFU4NMG2ie0CGWvbL/B0gefjh/8yR7+SvlmoXHN1sp"><link rel="preload" href="/kanji/kanji-app-ae883e80f2e68310_bg.wasm" crossorigin="anonymous" integrity="sha384-1cMa/Db7MqlgKYFJYkey0dd+7qTs6O85snasgCn8KVmhe7zzZLCOaqQim/pkdcPE" as="fetch" type="application/wasm"></head>
 <body>
     <canvas id="the_canvas_id" tabindex="0"></canvas>
     <div id="loading_text">
         <div class="mark">kanjilookup</div>
-        <div>loading… first launch parses the offline kanji data</div>
+        <div>loading… first visit downloads the offline kanji data</div>
+        <progress id="progress" max="100" value="0"></progress>
         <noscript>You need JavaScript enabled to run kanjilookup.</noscript>
     </div>
+    <script>
+        if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
+            window.addEventListener("load", () => {
+                navigator.serviceWorker.register("./sw.js").catch(() => {});
+            });
+        }
+    </script>
 </body>
 </html>
